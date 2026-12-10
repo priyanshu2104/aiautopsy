@@ -1,0 +1,522 @@
+[
+  {
+    "case_id": "fraud_00",
+    "model": "fraud",
+    "model_name": "Credit Card Fraud Detector",
+    "row_index": 0,
+    "predicted": 0,
+    "actual": 1,
+    "top_features": [
+      {
+        "feature": "V4",
+        "value": 3.9878,
+        "shap_value": 0.0529
+      },
+      {
+        "feature": "V14",
+        "value": 1.5711,
+        "shap_value": -0.0292
+      },
+      {
+        "feature": "V10",
+        "value": 1.073,
+        "shap_value": -0.0236
+      }
+    ],
+    "human_root_cause": "V14 value of 1.5711 pushed the prediction toward non-fraud (0), overriding elevated V4 of 3.9878 and causing a missed fraud in the (-0.446, 1.571] range."
+  },
+  {
+    "case_id": "fraud_01",
+    "model": "fraud",
+    "model_name": "Credit Card Fraud Detector",
+    "row_index": 1,
+    "predicted": 0,
+    "actual": 1,
+    "top_features": [
+      {
+        "feature": "V4",
+        "value": 2.8821,
+        "shap_value": 0.0264
+      },
+      {
+        "feature": "V14",
+        "value": 0.1413,
+        "shap_value": -0.0247
+      },
+      {
+        "feature": "V10",
+        "value": 1.0815,
+        "shap_value": -0.0173
+      }
+    ],
+    "human_root_cause": "V14 value of 0.1413 and V17 of -0.8282 pushed toward non-fraud (0), outweighing high V4 of 2.8821 and causing a false negative."
+  },
+  {
+    "case_id": "fraud_02",
+    "model": "fraud",
+    "model_name": "Credit Card Fraud Detector",
+    "row_index": 2,
+    "predicted": 1,
+    "actual": 0,
+    "top_features": [
+      {
+        "feature": "V14",
+        "value": -3.8381,
+        "shap_value": 0.2077
+      },
+      {
+        "feature": "V4",
+        "value": 4.0025,
+        "shap_value": 0.1419
+      },
+      {
+        "feature": "V19",
+        "value": -1.7262,
+        "shap_value": 0.0506
+      }
+    ],
+    "human_root_cause": "V14 value of -3.8381 combined with high V4 of 4.0025 and V17 of 2.2738 pushed the model to falsely predict fraud (1) on a legitimate transaction."
+  },
+  {
+    "case_id": "fraud_03",
+    "model": "fraud",
+    "model_name": "Credit Card Fraud Detector",
+    "row_index": 3,
+    "predicted": 0,
+    "actual": 1,
+    "top_features": [
+      {
+        "feature": "V4",
+        "value": 4.1735,
+        "shap_value": 0.1299
+      },
+      {
+        "feature": "V14",
+        "value": -2.9542,
+        "shap_value": 0.0826
+      },
+      {
+        "feature": "V16",
+        "value": 1.8894,
+        "shap_value": 0.0479
+      }
+    ],
+    "human_root_cause": "High V4 of 4.1735 and negative V14 of -2.9542 pushed toward fraud, but borderline interactions kept the score below threshold and missed the fraud."
+  },
+  {
+    "case_id": "fraud_04",
+    "model": "fraud",
+    "model_name": "Credit Card Fraud Detector",
+    "row_index": 4,
+    "predicted": 0,
+    "actual": 1,
+    "top_features": [
+      {
+        "feature": "V4",
+        "value": 2.6203,
+        "shap_value": 0.0236
+      },
+      {
+        "feature": "V14",
+        "value": -0.1421,
+        "shap_value": -0.0224
+      },
+      {
+        "feature": "V10",
+        "value": 1.2802,
+        "shap_value": -0.0149
+      }
+    ],
+    "human_root_cause": "Mildly negative V14 of -0.1421 in the (-0.446, 1.571] failure cluster pushed toward non-fraud (0), outweighing V4 of 2.6203 on a fraud case."
+  },
+  {
+    "case_id": "fraud_05",
+    "model": "fraud",
+    "model_name": "Credit Card Fraud Detector",
+    "row_index": 5,
+    "predicted": 0,
+    "actual": 1,
+    "top_features": [
+      {
+        "feature": "V14",
+        "value": -0.4985,
+        "shap_value": -0.0208
+      },
+      {
+        "feature": "V12",
+        "value": 0.2853,
+        "shap_value": -0.0143
+      },
+      {
+        "feature": "V17",
+        "value": 0.5648,
+        "shap_value": -0.0108
+      }
+    ],
+    "human_root_cause": "V14 of -0.4985 and V17 of 0.5648 both pushed toward non-fraud (0) in the borderline negative V14 range, causing the model to miss the fraud."
+  },
+  {
+    "case_id": "churn_00",
+    "model": "churn",
+    "model_name": "Telco Customer Churn Predictor",
+    "row_index": 0,
+    "predicted": 1,
+    "actual": 0,
+    "top_features": [
+      {
+        "feature": "tenure",
+        "value": 7.0,
+        "shap_value": 0.1076
+      },
+      {
+        "feature": "Contract",
+        "value": 0.0,
+        "shap_value": 0.0972
+      },
+      {
+        "feature": "OnlineSecurity",
+        "value": 0.0,
+        "shap_value": 0.0685
+      }
+    ],
+    "human_root_cause": "Month-to-month Contract of 0.0 combined with short tenure of 7.0 months and missing OnlineSecurity of 0.0 caused the model to falsely predict churn."
+  },
+  {
+    "case_id": "churn_01",
+    "model": "churn",
+    "model_name": "Telco Customer Churn Predictor",
+    "row_index": 1,
+    "predicted": 0,
+    "actual": 1,
+    "top_features": [
+      {
+        "feature": "OnlineSecurity",
+        "value": 1.0,
+        "shap_value": -0.0702
+      },
+      {
+        "feature": "TechSupport",
+        "value": 1.0,
+        "shap_value": -0.0645
+      },
+      {
+        "feature": "Contract",
+        "value": 0.0,
+        "shap_value": 0.0625
+      }
+    ],
+    "human_root_cause": "Having OnlineSecurity of 1.0 and low MonthlyCharges of 20.65 pulled prediction to no-churn, overriding the churn signal from month-to-month Contract of 0.0."
+  },
+  {
+    "case_id": "churn_02",
+    "model": "churn",
+    "model_name": "Telco Customer Churn Predictor",
+    "row_index": 2,
+    "predicted": 0,
+    "actual": 1,
+    "top_features": [
+      {
+        "feature": "tenure",
+        "value": 60.0,
+        "shap_value": -0.1346
+      },
+      {
+        "feature": "TotalCharges",
+        "value": 6396.45,
+        "shap_value": -0.0813
+      },
+      {
+        "feature": "Contract",
+        "value": 0.0,
+        "shap_value": 0.0701
+      }
+    ],
+    "human_root_cause": "Long tenure of 60.0 months outweighed month-to-month Contract of 0.0 and high MonthlyCharges of 105.9, causing a missed churn prediction."
+  },
+  {
+    "case_id": "churn_03",
+    "model": "churn",
+    "model_name": "Telco Customer Churn Predictor",
+    "row_index": 3,
+    "predicted": 0,
+    "actual": 1,
+    "top_features": [
+      {
+        "feature": "Contract",
+        "value": 0.0,
+        "shap_value": 0.0665
+      },
+      {
+        "feature": "tenure",
+        "value": 30.0,
+        "shap_value": -0.0534
+      },
+      {
+        "feature": "InternetService",
+        "value": 0.0,
+        "shap_value": -0.0496
+      }
+    ],
+    "human_root_cause": "Moderate tenure of 30.0 months and lower MonthlyCharges of 51.2 pulled prediction toward no-churn (0), overriding month-to-month Contract of 0.0."
+  },
+  {
+    "case_id": "churn_04",
+    "model": "churn",
+    "model_name": "Telco Customer Churn Predictor",
+    "row_index": 4,
+    "predicted": 0,
+    "actual": 1,
+    "top_features": [
+      {
+        "feature": "tenure",
+        "value": 3.0,
+        "shap_value": 0.0757
+      },
+      {
+        "feature": "Contract",
+        "value": 0.0,
+        "shap_value": 0.0682
+      },
+      {
+        "feature": "OnlineSecurity",
+        "value": 0.0,
+        "shap_value": 0.0601
+      }
+    ],
+    "human_root_cause": "Month-to-month Contract of 0.0, short tenure of 3.0 months, and missing OnlineSecurity of 0.0 signaled churn, yet the model failed to predict churn."
+  },
+  {
+    "case_id": "churn_05",
+    "model": "churn",
+    "model_name": "Telco Customer Churn Predictor",
+    "row_index": 5,
+    "predicted": 0,
+    "actual": 1,
+    "top_features": [
+      {
+        "feature": "Contract",
+        "value": 1.0,
+        "shap_value": -0.0817
+      },
+      {
+        "feature": "OnlineSecurity",
+        "value": 2.0,
+        "shap_value": -0.0629
+      },
+      {
+        "feature": "tenure",
+        "value": 48.0,
+        "shap_value": -0.0502
+      }
+    ],
+    "human_root_cause": "Contract of 1.0, OnlineSecurity of 2.0, and tenure of 48.0 months pushed strongly toward retention (0), masking high MonthlyCharges of 103.25 on a churner."
+  },
+  {
+    "case_id": "churn_06",
+    "model": "churn",
+    "model_name": "Telco Customer Churn Predictor",
+    "row_index": 6,
+    "predicted": 0,
+    "actual": 1,
+    "top_features": [
+      {
+        "feature": "Contract",
+        "value": 0.0,
+        "shap_value": 0.1047
+      },
+      {
+        "feature": "tenure",
+        "value": 38.0,
+        "shap_value": -0.0742
+      },
+      {
+        "feature": "TechSupport",
+        "value": 0.0,
+        "shap_value": 0.0522
+      }
+    ],
+    "human_root_cause": "Month-to-month Contract of 0.0 signaled churn risk, but longer tenure of 38.0 months pulled the prediction toward no-churn (0) and missed the churn."
+  },
+  {
+    "case_id": "loan_00",
+    "model": "loan",
+    "model_name": "Credit Risk Loan Classifier",
+    "row_index": 0,
+    "predicted": 1,
+    "actual": 0,
+    "top_features": [
+      {
+        "feature": "loan_grade",
+        "value": 3.0,
+        "shap_value": 0.2557
+      },
+      {
+        "feature": "loan_int_rate",
+        "value": 16.77,
+        "shap_value": 0.1156
+      },
+      {
+        "feature": "loan_intent",
+        "value": 3.0,
+        "shap_value": 0.0977
+      }
+    ],
+    "human_root_cause": "High-risk loan_grade of 3.0 strongly pushed the model to predict default (1), overriding moderate loan_percent_income of 0.23 on a borrower who repaid."
+  },
+  {
+    "case_id": "loan_01",
+    "model": "loan",
+    "model_name": "Credit Risk Loan Classifier",
+    "row_index": 1,
+    "predicted": 0,
+    "actual": 1,
+    "top_features": [
+      {
+        "feature": "loan_percent_income",
+        "value": 0.03,
+        "shap_value": -0.1024
+      },
+      {
+        "feature": "person_income",
+        "value": 29000.0,
+        "shap_value": 0.0944
+      },
+      {
+        "feature": "loan_grade",
+        "value": 1.0,
+        "shap_value": -0.0553
+      }
+    ],
+    "human_root_cause": "Favorable loan_grade of 1.0 and low loan_percent_income of 0.03 pushed strongly toward safe (0), outweighing person_home_ownership of 3.0 and missing a default."
+  },
+  {
+    "case_id": "loan_02",
+    "model": "loan",
+    "model_name": "Credit Risk Loan Classifier",
+    "row_index": 2,
+    "predicted": 0,
+    "actual": 1,
+    "top_features": [
+      {
+        "feature": "person_income",
+        "value": 34000.0,
+        "shap_value": 0.1625
+      },
+      {
+        "feature": "person_home_ownership",
+        "value": 0.0,
+        "shap_value": -0.0432
+      },
+      {
+        "feature": "loan_grade",
+        "value": 1.0,
+        "shap_value": -0.0398
+      }
+    ],
+    "human_root_cause": "Favorable loan_grade of 1.0 and person_home_ownership of 0.0 pushed toward safe (0), causing the model to miss an actual loan default."
+  },
+  {
+    "case_id": "loan_03",
+    "model": "loan",
+    "model_name": "Credit Risk Loan Classifier",
+    "row_index": 3,
+    "predicted": 0,
+    "actual": 1,
+    "top_features": [
+      {
+        "feature": "person_income",
+        "value": 115000.0,
+        "shap_value": -0.0529
+      },
+      {
+        "feature": "loan_percent_income",
+        "value": 0.09,
+        "shap_value": -0.0391
+      },
+      {
+        "feature": "person_home_ownership",
+        "value": 0.0,
+        "shap_value": -0.0285
+      }
+    ],
+    "human_root_cause": "Favorable loan_grade of 1.0, low loan_percent_income of 0.09, and person_home_ownership of 0.0 all pushed toward safe (0), missing a default."
+  },
+  {
+    "case_id": "loan_04",
+    "model": "loan",
+    "model_name": "Credit Risk Loan Classifier",
+    "row_index": 4,
+    "predicted": 1,
+    "actual": 0,
+    "top_features": [
+      {
+        "feature": "loan_grade",
+        "value": 4.0,
+        "shap_value": 0.286
+      },
+      {
+        "feature": "loan_int_rate",
+        "value": 19.03,
+        "shap_value": 0.1562
+      },
+      {
+        "feature": "loan_intent",
+        "value": 3.0,
+        "shap_value": 0.0767
+      }
+    ],
+    "human_root_cause": "High-risk loan_grade of 4.0 strongly pushed the model toward predicting default (1), misclassifying a borrower who did not default."
+  },
+  {
+    "case_id": "loan_05",
+    "model": "loan",
+    "model_name": "Credit Risk Loan Classifier",
+    "row_index": 5,
+    "predicted": 0,
+    "actual": 1,
+    "top_features": [
+      {
+        "feature": "loan_percent_income",
+        "value": 0.1,
+        "shap_value": -0.0397
+      },
+      {
+        "feature": "loan_grade",
+        "value": 1.0,
+        "shap_value": -0.027
+      },
+      {
+        "feature": "person_income",
+        "value": 74000.0,
+        "shap_value": -0.0164
+      }
+    ],
+    "human_root_cause": "Favorable loan_grade of 1.0, low loan_percent_income of 0.10, and person_home_ownership of 0.0 pushed prediction to safe (0) on a defaulting loan."
+  },
+  {
+    "case_id": "loan_06",
+    "model": "loan",
+    "model_name": "Credit Risk Loan Classifier",
+    "row_index": 6,
+    "predicted": 0,
+    "actual": 1,
+    "top_features": [
+      {
+        "feature": "loan_percent_income",
+        "value": 0.16,
+        "shap_value": -0.0814
+      },
+      {
+        "feature": "person_income",
+        "value": 32000.0,
+        "shap_value": 0.0615
+      },
+      {
+        "feature": "loan_intent",
+        "value": 5.0,
+        "shap_value": -0.0588
+      }
+    ],
+    "human_root_cause": "Moderate loan_grade of 2.0 and loan_percent_income of 0.16 pulled the prediction toward safe (0), causing the model to miss an actual default."
+  }
+]

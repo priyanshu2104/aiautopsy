@@ -13,3 +13,4 @@ pytest
 langgraph
 langchain
 langchain-core
+google-genai

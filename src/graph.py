@@ -119,16 +119,41 @@ def counterfactual_node(state: AutopsyState) -> AutopsyState:
 
 
 def reporter_node(state: AutopsyState) -> AutopsyState:
-    """Agent 3: LLM report generation (Week 5 — placeholder for now)."""
-    logger.info("Agent 3 — reporter (placeholder for Week 5)")
-    return {
-        **state,
-        "report_output": {
-            "agent": "reporter",
-            "version": "placeholder",
-            "note": "Agent 3 not implemented yet — coming in Week 5"
+    """Agent 3: Calls Gemini to generate structured failure report."""
+    logger.info("[Agent 3] Starting — Gemini report generation")
+    t0 = time.time()
+    try:
+        from src.reporter import ReportWriterPipeline
+        result = ReportWriterPipeline().run(
+            investigator_output=state.get("investigator_output", {}),
+            counterfactual_output=state.get("counterfactual_output", {}),
+            model_name=state.get("model_name", "Unknown Model"),
+        )
+        elapsed = round(time.time() - t0, 2)
+        logger.info(
+            f"[Agent 3] Complete — severity={result.get('severity')} in {elapsed}s"
+        )
+        timing = state.get("timing") or {}
+        timing["agent3_s"] = elapsed
+        return {**state, "report_output": result, "timing": timing}
+    except Exception as e:
+        elapsed = round(time.time() - t0, 2)
+        logger.error(f"[Agent 3] Failed after {elapsed}s: {e}")
+        return {
+            **state,
+            "report_output": {
+                "agent": "reporter",
+                "version": "1.0",
+                "error": str(e),
+                "severity": "UNKNOWN",
+                "executive_summary": "",
+                "root_cause": "",
+                "failure_patterns": [],
+                "counterfactual_insight": "",
+                "recommendations": [],
+                "confidence": 0.0,
+            },
         }
-    }
 
 
 # ── Routing ───────────────────────────────────────────────────────────────────

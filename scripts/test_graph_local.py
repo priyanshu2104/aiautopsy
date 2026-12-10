@@ -56,7 +56,16 @@ for model_path, csv_path, model_name in MODELS:
     if cf.get("examples"):
         print(f"  Example: {cf_to_sentence(cf['examples'][0])}")
 
-    print(f"  Agent 3 ✓ — {rep.get('note', 'ok')}")
+    rep = result["report_output"]
+    if rep.get("error"):
+        print(f"  Agent 3 ❌ — {rep['error']}")
+    else:
+        print(
+            f"  Agent 3 ✓ — severity={rep.get('severity')}, "
+            f"confidence={rep.get('confidence')}"
+        )
+        if rep.get("root_cause"):
+            print(f"  Root:    {rep['root_cause'][:70]}...")
     print(f"  Time: {elapsed:.1f}s")
 
 print()
