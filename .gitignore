@@ -244,3 +244,7 @@ Thumbs.db
 # IDE
 *.swp
 *.swo
+
+
+# Generated PDF reports
+output/*.pdf

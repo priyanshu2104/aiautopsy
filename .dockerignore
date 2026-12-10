@@ -1,0 +1,15 @@
+.git
+venv
+.venv
+__pycache__
+*.pyc
+.env
+node_modules
+frontend
+data
+models
+output
+eval
+tests
+tmp
+.pytest_cache

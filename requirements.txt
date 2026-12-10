@@ -1,9 +1,9 @@
-shap
-scikit-learn
-pandas
-numpy
+shap==0.44.1
+scikit-learn==1.4.2
+pandas==2.2.1
+numpy==1.26.4
+joblib==1.4.0
 matplotlib
-joblib
 fastapi
 uvicorn[standard]
 python-multipart
@@ -14,3 +14,5 @@ langgraph
 langchain
 langchain-core
 google-genai
+weasyprint
+jinja2

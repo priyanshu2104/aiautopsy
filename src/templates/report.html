@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AI Autopsy Report - {{ model_name }}</title>
+<style>
+  @page {
+    size: A4;
+    margin: 16mm 15mm 18mm 15mm;
+    @bottom-left  { content: "AI Autopsy"; font-size: 8pt; color: #9CA3AF; }
+    @bottom-right { content: "Page " counter(page) " of " counter(pages); font-size: 8pt; color: #9CA3AF; }
+  }
+  body {
+    font-family: Helvetica, Arial, "DejaVu Sans", sans-serif;
+    font-size: 10pt; color: #1F2937; line-height: 1.45;
+  }
+  .header { border-bottom: 3px solid #1D9E75; padding-bottom: 8px; margin-bottom: 14px; }
+  .brand  { font-size: 9pt; letter-spacing: 1px; color: #1D9E75; font-weight: bold; text-transform: uppercase; }
+  h1      { font-size: 20pt; margin: 2px 0 4px; color: #111827; }
+  .meta   { font-size: 8.5pt; color: #6B7280; }
+  .badge  { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 9pt; font-weight: bold; }
+  h2 {
+    font-size: 12pt; color: #111827; margin: 16px 0 6px;
+    padding-bottom: 3px; border-bottom: 1px solid #E5E7EB;
+    page-break-after: avoid;
+  }
+  p { margin: 4px 0; }
+  .card { background: #F9FAFB; border: 1px solid #E5E7EB; border-radius: 6px; padding: 8px 12px; margin-bottom: 8px; }
+  table.stats { width: 100%; border-collapse: separate; border-spacing: 6px 0; margin: 0 -6px 4px; }
+  table.stats td { width: 25%; background: #F3F4F6; border-radius: 6px; padding: 8px; text-align: center; }
+  .stat-num   { font-size: 16pt; font-weight: bold; color: #111827; }
+  .stat-label { font-size: 8pt; color: #6B7280; }
+  table.data { width: 100%; border-collapse: collapse; font-size: 9pt; }
+  table.data th { text-align: left; background: #F3F4F6; color: #4B5563; padding: 5px 8px; border-bottom: 1px solid #D1D5DB; }
+  table.data td { padding: 5px 8px; border-bottom: 1px solid #F3F4F6; vertical-align: middle; }
+  tr { page-break-inside: avoid; }
+  .bar-track { background: #E5E7EB; height: 8px; border-radius: 4px; }
+  .bar-fill  { background: #1D9E75; height: 8px; border-radius: 4px; }
+  ol.recs { padding-left: 18px; margin: 0; }
+  ol.recs li { margin-bottom: 6px; }
+  .cf { border-left: 3px solid #1D9E75; background: #F0FDF4; padding: 5px 10px; margin: 4px 0; font-size: 9pt; }
+  .notice { background: #FEF3C7; border: 1px solid #FCD34D; color: #92400E; padding: 8px 12px; border-radius: 6px; }
+  .footer-note { margin-top: 18px; font-size: 8pt; color: #6B7280; border-top: 1px solid #E5E7EB; padding-top: 6px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="brand">AI Autopsy &middot; ML failure investigation report</div>
+  <h1>{{ model_name }}</h1>
+  <div class="meta">
+    Severity: <span class="badge" style="background: {{ sev_bg }}; color: {{ sev_fg }};">{{ severity }}</span>
+    &nbsp;&middot;&nbsp; Generated {{ generated_at }}
+    {% if total_s %}&nbsp;&middot;&nbsp; Pipeline time {{ total_s }}s{% endif %}
+  </div>
+</div>
+
+{% if report_error %}
+<div class="notice">
+  <strong>AI summary unavailable.</strong> {{ report_error }}
+  The evidence sections below (SHAP analysis and counterfactuals) are still valid.
+</div>
+{% else %}
+<h2>Executive summary</h2>
+<p>{{ executive_summary }}</p>
+
+<h2>Root cause</h2>
+<div class="card">{{ root_cause }}</div>
+{% endif %}
+
+<h2>Key numbers</h2>
+<table class="stats">
+  <tr>
+    <td><div class="stat-num">{{ total_failures }}</div><div class="stat-label">Mispredictions analysed</div></td>
+    <td><div class="stat-num">{{ cf_found }}/{{ cf_attempted }}</div><div class="stat-label">Counterfactuals found</div></td>
+    <td><div class="stat-num">{{ avg_features_to_flip }}</div><div class="stat-label">Avg features to flip</div></td>
+    <td><div class="stat-num">{% if confidence_pct is not none %}{{ confidence_pct }}%{% else %}n/a{% endif %}</div><div class="stat-label">Report confidence</div></td>
+  </tr>
+</table>
+
+{% if features %}
+<h2>Top failure-driving features (SHAP)</h2>
+<table class="data">
+  <tr><th style="width: 28%;">Feature</th><th style="width: 16%;">Mean |SHAP|</th><th>Relative impact</th></tr>
+  {% for f in features %}
+  <tr>
+    <td><strong>{{ f.name }}</strong></td>
+    <td>{{ "%.4f"|format(f.value) }}</td>
+    <td><div class="bar-track"><div class="bar-fill" style="width: {{ f.pct }}%;"></div></div></td>
+  </tr>
+  {% endfor %}
+</table>
+{% endif %}
+
+{% if patterns %}
+<h2>Where the model fails</h2>
+<table class="data">
+  <tr><th>Feature</th><th>Value range</th><th>Failures</th><th>Share of all failures</th></tr>
+  {% for p in patterns %}
+  <tr>
+    <td><strong>{{ p.feature }}</strong></td>
+    <td>{{ p.range }}</td>
+    <td>{{ p.count }}</td>
+    <td>{{ p.rate_pct }}%</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endif %}
+
+{% if cf_sentences %}
+<h2>Counterfactual evidence</h2>
+{% if cf_insight and not report_error %}<p>{{ cf_insight }}</p>{% endif %}
+{% for s in cf_sentences %}
+<div class="cf">{{ s }}</div>
+{% endfor %}
+{% endif %}
+
+{% if recommendations and not report_error %}
+<h2>Recommendations</h2>
+<ol class="recs">
+  {% for r in recommendations %}<li>{{ r }}</li>{% endfor %}
+</ol>
+{% endif %}
+
+<div class="footer-note">
+  Method: SHAP feature attribution (Agent 1), perturbation-based counterfactuals (Agent 2),
+  LLM synthesis (Agent 3). Narrative sections are written by a language model from the
+  evidence above and can contain mistakes &mdash; verify them against the tables.
+</div>
+
+</body>
+</html>
