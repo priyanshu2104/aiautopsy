@@ -15,11 +15,13 @@ Environment variables:
   ENABLE_JOBS_ENDPOINT   "1" to expose /jobs (debug only)
   GEMINI_API_KEY         needed for Agent 3 on uploaded analyses
 """
+import gc
 import json
 import logging
 import os
 import re
 import shutil
+import threading
 import time
 import uuid
 
@@ -53,6 +55,7 @@ app.add_middleware(
 )
 
 jobs: dict = {}  # in-memory job store (lost on restart)
+analysis_lock = threading.Lock()  # 512 MB instance: one analysis at a time
 os.makedirs("tmp", exist_ok=True)
 
 
@@ -94,7 +97,10 @@ def validate_model_file(file_path: str):
         import joblib
 
         model = joblib.load(file_path)
-        if not hasattr(model, "predict"):
+        has_predict = hasattr(model, "predict")
+        del model
+        gc.collect()
+        if not has_predict:
             return (
                 "File loaded but has no predict() method. "
                 "Upload a trained sklearn classifier."
@@ -129,6 +135,12 @@ def validate_csv_file(file_path: str):
 # ── Background task ───────────────────────────────────────────────────────────
 
 def run_analysis(job_id: str, model_path: str, csv_path: str, model_name: str):
+    """Serialize analyses so a 512 MB instance only runs one at a time."""
+    with analysis_lock:  # later jobs wait here with status "queued"
+        _run_analysis(job_id, model_path, csv_path, model_name)
+
+
+def _run_analysis(job_id: str, model_path: str, csv_path: str, model_name: str):
     """
     Runs the 3-agent graph. Uses graph.stream(stream_mode="values"), which
     yields the full state after every node, so we can publish partial results
@@ -177,6 +189,7 @@ def run_analysis(job_id: str, model_path: str, csv_path: str, model_name: str):
         tmp_dir = f"tmp/{job_id}"
         if os.path.exists(tmp_dir):
             shutil.rmtree(tmp_dir)
+        gc.collect()
 
 
 # ── Endpoints ─────────────────────────────────────────────────────────────────

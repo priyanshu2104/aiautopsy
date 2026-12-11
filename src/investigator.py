@@ -22,6 +22,8 @@ from typing import Optional
 
 logger = logging.getLogger(__name__)
 
+MAX_SHAP_ROWS = 150
+
 
 class InvestigatorPipeline:
     """
@@ -117,16 +119,18 @@ class InvestigatorPipeline:
 
     def _compute_shap(self, model, X: pd.DataFrame) -> np.ndarray:
         """
-        Compute SHAP values for all rows.
+        Compute SHAP values (sampling up to MAX_SHAP_ROWS to cap memory/CPU).
         Returns a 2D numpy array: shape (n_rows, n_features)
         """
+        if len(X) > MAX_SHAP_ROWS:
+            X = X.sample(n=MAX_SHAP_ROWS, random_state=42)
         explainer = shap.TreeExplainer(model)
-        shap_values = explainer.shap_values(X)
+        shap_values = explainer.shap_values(X, check_additivity=False)
 
-        # For binary classifiers, shap_values is a list of 2 arrays
-        # We want class 1 (positive/failure class)
         if isinstance(shap_values, list):
             return shap_values[1]
+        if getattr(shap_values, "ndim", 2) == 3:
+            return shap_values[:, :, 1]
         return shap_values
 
     def _top_features(

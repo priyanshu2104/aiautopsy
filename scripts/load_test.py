@@ -21,7 +21,7 @@ if len(sys.argv) < 2:
 
 BASE = sys.argv[1].rstrip("/")
 RUNS = int(sys.argv[2]) if len(sys.argv) > 2 else 10
-MODEL = "models/churn_rf.pkl"
+MODEL = sys.argv[3] if len(sys.argv) > 3 else "models/churn_rf.pkl"
 CSV = "data/mispredictions/churn_wrong.csv"
 POLL_EVERY, MAX_WAIT = 3, 240
 
