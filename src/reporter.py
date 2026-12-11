@@ -186,10 +186,12 @@ class ReportWriterPipeline:
                     code in msg
                     for code in (
                         "503",
+                        "504",
                         "429",
                         "404",
                         "400",
                         "UNAVAILABLE",
+                        "DEADLINE_EXCEEDED",
                         "INVALID_ARGUMENT",
                         "timed out",
                         "timeout",
