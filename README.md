@@ -4,7 +4,9 @@
 
 **Three AI agents that investigate *why* a machine-learning model got its predictions wrong — and write the report.**
 
-[Live demo](https://aiautopsy-ui.onrender.com) · [Sample PDF report](docs/sample-report-churn.pdf) · [Demo video](#) <!-- add in Week 8 -->
+[Live demo](https://aiautopsy-ui.onrender.com) · [Sample PDF report](docs/sample-report-churn.pdf) · [Demo video](https://drive.google.com/file/d/1zs15GjG6S2MV9PULLbGAlQq-gb7RddHc/view?usp=sharing)
+
+[![Watch the demo video](docs/video-thumb.png)](https://drive.google.com/file/d/1zs15GjG6S2MV9PULLbGAlQq-gb7RddHc/view?usp=sharing)
 
 ![Dashboard](docs/dashboard.png)
 
