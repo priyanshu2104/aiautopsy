@@ -4,6 +4,8 @@
 
 [Live demo](https://aiautopsy-ui.onrender.com) · [Sample PDF report](docs/sample-report-churn.pdf) · [Demo video](#) <!-- add in Week 8 -->
 
+![Dashboard](docs/dashboard.png)
+
 Give AI Autopsy a trained scikit-learn classifier and the rows it got wrong. It answers three questions:
 
 1. **Which features drive the failures, and where do they cluster?** (SHAP attribution + failure clustering)
