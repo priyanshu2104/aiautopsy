@@ -1,5 +1,7 @@
 # 🔬 AI Autopsy
 
+![CI](https://github.com/priyanshu2104/aiautopsy/actions/workflows/ci.yml/badge.svg)
+
 **Three AI agents that investigate *why* a machine-learning model got its predictions wrong — and write the report.**
 
 [Live demo](https://aiautopsy-ui.onrender.com) · [Sample PDF report](docs/sample-report-churn.pdf) · [Demo video](#) <!-- add in Week 8 -->
@@ -51,6 +53,8 @@ I hand-labeled **35 failures across 8 datasets** with the root cause I read from
 | Dev — 3 models (used to tune the prompt) | 20 | 11 | 55% (34%–74%) | 65% |
 | Held-out — 5 models (labeled blind, never tuned on) | 15 | 4 | 27% (11%–52%) | 30% |
 
+> *Dev agreement was 65% (13/20) when I first tuned the prompt and 55% (11/20) after later changes to the counterfactual agent. With 20 cases and an LLM in the loop this difference is within sampling noise, and I did not isolate its cause.*
+
 ### Per model
 
 | Model | Split | Cases | Match | Partial | No match | Precision |
@@ -73,6 +77,18 @@ I hand-labeled **35 failures across 8 datasets** with the root cause I read from
 _Two cases (`fraud_03`, `adult_00`) were re-run with the same pipeline, prompt, and judge after transient Gemini 503/504 API timeouts (`scripts/rerun_errored.py`)._
 
 *Manual spot-check of the judge (`scripts/spot_check_judge.py`, 10 sampled cases): agreed with the judge's verdict on **7/10** cases (2 `NO_MATCH` verdicts on `diabetes_00`/`diabetes_02` were overly strict on range boundaries, and 1 `MATCH` on `diabetes_01` was overly generous).*
+
+### Feature-overlap check (no LLM judge)
+
+Because Gemini grades Gemini, I also ran a judge-independent lexical check (`scripts/feature_overlap.py`) measuring how often Agent 3's root cause names at least one of the same dataset columns as my human label. Feature overlap is a **lenient upper bound** (naming a shared column is necessary but not sufficient for matching the primary driver and directional reasoning, which the stricter LLM judge evaluates):
+
+| Group | Cases | Overlap | Rate (95% CI) |
+|---|---|---|---|
+| **All** | 35 | 34 | **97%** (86%–100%) |
+| Dev (3 models) | 20 | 20 | 100% (84%–100%) |
+| Held-out (5 models) | 15 | 14 | 93% (70%–99%) |
+
+All 20 cases rated `MATCH` or `PARTIAL` by the judge also had column overlap (`20/20`); the 14 disagreements where overlap held (`overlap=True`) but the judge scored `NO_MATCH` reflect cases where the global report named a shared feature without matching the row label's primary driver or direction (plus the 2 strict diabetes interval checks noted above).
 
 ### Speed
 

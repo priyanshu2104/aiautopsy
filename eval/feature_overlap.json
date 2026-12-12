@@ -1,0 +1,360 @@
+{
+  "unscorable_cases": [],
+  "overall": {
+    "cases": 35,
+    "overlap": 34,
+    "rate": 0.971,
+    "ci_low": 0.855,
+    "ci_high": 0.995
+  },
+  "by_split": {
+    "dev": {
+      "cases": 20,
+      "overlap": 20,
+      "rate": 1.0,
+      "ci_low": 0.839,
+      "ci_high": 1.0
+    },
+    "heldout": {
+      "cases": 15,
+      "overlap": 14,
+      "rate": 0.933,
+      "ci_low": 0.702,
+      "ci_high": 0.988
+    }
+  },
+  "by_model": {
+    "fraud": {
+      "cases": 6,
+      "overlap": 6,
+      "rate": 1.0,
+      "ci_low": 0.61,
+      "ci_high": 1.0
+    },
+    "churn": {
+      "cases": 7,
+      "overlap": 7,
+      "rate": 1.0,
+      "ci_low": 0.646,
+      "ci_high": 1.0
+    },
+    "loan": {
+      "cases": 7,
+      "overlap": 7,
+      "rate": 1.0,
+      "ci_low": 0.646,
+      "ci_high": 1.0
+    },
+    "titanic": {
+      "cases": 3,
+      "overlap": 3,
+      "rate": 1.0,
+      "ci_low": 0.438,
+      "ci_high": 1.0
+    },
+    "heart": {
+      "cases": 3,
+      "overlap": 3,
+      "rate": 1.0,
+      "ci_low": 0.438,
+      "ci_high": 1.0
+    },
+    "adult": {
+      "cases": 3,
+      "overlap": 3,
+      "rate": 1.0,
+      "ci_low": 0.438,
+      "ci_high": 1.0
+    },
+    "diabetes": {
+      "cases": 3,
+      "overlap": 3,
+      "rate": 1.0,
+      "ci_low": 0.438,
+      "ci_high": 1.0
+    },
+    "credit_default": {
+      "cases": 3,
+      "overlap": 2,
+      "rate": 0.667,
+      "ci_low": 0.208,
+      "ci_high": 0.939
+    }
+  },
+  "judge_vs_overlap": {
+    "judge_yes_overlap_yes": 20,
+    "judge_yes_overlap_no": 0,
+    "judge_no_overlap_yes": 14,
+    "judge_no_overlap_no": 1
+  },
+  "disagreements": [
+    {
+      "case_id": "fraud_02",
+      "model": "fraud",
+      "split": "dev",
+      "human_features": [
+        "V4",
+        "V14",
+        "V17"
+      ],
+      "ai_features": [
+        "V4",
+        "V14",
+        "V17"
+      ],
+      "scorable": true,
+      "overlap": true,
+      "judge": "NO_MATCH"
+    },
+    {
+      "case_id": "fraud_03",
+      "model": "fraud",
+      "split": "dev",
+      "human_features": [
+        "V4",
+        "V14"
+      ],
+      "ai_features": [
+        "V4",
+        "V14",
+        "V17"
+      ],
+      "scorable": true,
+      "overlap": true,
+      "judge": "NO_MATCH"
+    },
+    {
+      "case_id": "churn_01",
+      "model": "churn",
+      "split": "dev",
+      "human_features": [
+        "OnlineSecurity",
+        "Contract",
+        "MonthlyCharges"
+      ],
+      "ai_features": [
+        "tenure",
+        "OnlineSecurity",
+        "Contract",
+        "MonthlyCharges"
+      ],
+      "scorable": true,
+      "overlap": true,
+      "judge": "NO_MATCH"
+    },
+    {
+      "case_id": "churn_02",
+      "model": "churn",
+      "split": "dev",
+      "human_features": [
+        "tenure",
+        "Contract",
+        "MonthlyCharges"
+      ],
+      "ai_features": [
+        "tenure",
+        "OnlineSecurity",
+        "Contract"
+      ],
+      "scorable": true,
+      "overlap": true,
+      "judge": "NO_MATCH"
+    },
+    {
+      "case_id": "churn_03",
+      "model": "churn",
+      "split": "dev",
+      "human_features": [
+        "tenure",
+        "Contract",
+        "MonthlyCharges"
+      ],
+      "ai_features": [
+        "tenure",
+        "OnlineSecurity",
+        "Contract",
+        "MonthlyCharges",
+        "TotalCharges"
+      ],
+      "scorable": true,
+      "overlap": true,
+      "judge": "NO_MATCH"
+    },
+    {
+      "case_id": "titanic_01",
+      "model": "titanic",
+      "split": "heldout",
+      "human_features": [
+        "Pclass",
+        "Sex",
+        "Fare",
+        "Embarked"
+      ],
+      "ai_features": [
+        "Pclass",
+        "Sex",
+        "Fare"
+      ],
+      "scorable": true,
+      "overlap": true,
+      "judge": "NO_MATCH"
+    },
+    {
+      "case_id": "titanic_02",
+      "model": "titanic",
+      "split": "heldout",
+      "human_features": [
+        "Pclass",
+        "Sex",
+        "Age",
+        "Parch",
+        "Embarked"
+      ],
+      "ai_features": [
+        "Pclass",
+        "Sex",
+        "Fare"
+      ],
+      "scorable": true,
+      "overlap": true,
+      "judge": "NO_MATCH"
+    },
+    {
+      "case_id": "adult_00",
+      "model": "adult",
+      "split": "heldout",
+      "human_features": [
+        "education_num",
+        "marital_status",
+        "relationship",
+        "capital_gain",
+        "hours_per_week"
+      ],
+      "ai_features": [
+        "education_num",
+        "marital_status",
+        "relationship",
+        "capital_gain"
+      ],
+      "scorable": true,
+      "overlap": true,
+      "judge": "NO_MATCH"
+    },
+    {
+      "case_id": "adult_01",
+      "model": "adult",
+      "split": "heldout",
+      "human_features": [
+        "age",
+        "education_num",
+        "marital_status",
+        "relationship"
+      ],
+      "ai_features": [
+        "education_num",
+        "marital_status",
+        "relationship",
+        "capital_gain"
+      ],
+      "scorable": true,
+      "overlap": true,
+      "judge": "NO_MATCH"
+    },
+    {
+      "case_id": "adult_02",
+      "model": "adult",
+      "split": "heldout",
+      "human_features": [
+        "age",
+        "education_num",
+        "marital_status",
+        "relationship"
+      ],
+      "ai_features": [
+        "education_num",
+        "marital_status",
+        "relationship",
+        "capital_gain"
+      ],
+      "scorable": true,
+      "overlap": true,
+      "judge": "NO_MATCH"
+    },
+    {
+      "case_id": "diabetes_00",
+      "model": "diabetes",
+      "split": "heldout",
+      "human_features": [
+        "Pregnancies",
+        "Glucose",
+        "DiabetesPedigreeFunction",
+        "Age"
+      ],
+      "ai_features": [
+        "Glucose",
+        "BMI",
+        "Age"
+      ],
+      "scorable": true,
+      "overlap": true,
+      "judge": "NO_MATCH"
+    },
+    {
+      "case_id": "diabetes_02",
+      "model": "diabetes",
+      "split": "heldout",
+      "human_features": [
+        "Pregnancies",
+        "Glucose",
+        "DiabetesPedigreeFunction",
+        "Age"
+      ],
+      "ai_features": [
+        "Glucose",
+        "BMI",
+        "Age"
+      ],
+      "scorable": true,
+      "overlap": true,
+      "judge": "NO_MATCH"
+    },
+    {
+      "case_id": "credit_default_00",
+      "model": "credit_default",
+      "split": "heldout",
+      "human_features": [
+        "LIMIT_BAL",
+        "PAY_2",
+        "PAY_3",
+        "PAY_AMT1"
+      ],
+      "ai_features": [
+        "PAY_0",
+        "PAY_2",
+        "PAY_3"
+      ],
+      "scorable": true,
+      "overlap": true,
+      "judge": "NO_MATCH"
+    },
+    {
+      "case_id": "credit_default_01",
+      "model": "credit_default",
+      "split": "heldout",
+      "human_features": [
+        "PAY_2",
+        "PAY_4",
+        "PAY_5",
+        "PAY_6"
+      ],
+      "ai_features": [
+        "PAY_0",
+        "PAY_2",
+        "PAY_3"
+      ],
+      "scorable": true,
+      "overlap": true,
+      "judge": "NO_MATCH"
+    }
+  ]
+}
