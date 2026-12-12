@@ -23,6 +23,4 @@
 
 | Correctness | Specificity | Actionability |
 |---|---|---|
-| 5.4 | 7.7 | 7.6 |
-
-_2 case(s) errored and are counted as misses: fraud_03, adult_00_
+| 5.2 | 7.7 | 7.6 |

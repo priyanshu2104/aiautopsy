@@ -8,7 +8,7 @@
     "ci_low": 0.28,
     "ci_high": 0.591,
     "weighted_score": 0.5,
-    "avg_correctness": 5.4,
+    "avg_correctness": 5.2,
     "avg_specificity": 7.7,
     "avg_actionability": 7.6
   },
@@ -22,7 +22,7 @@
       "ci_low": 0.342,
       "ci_high": 0.742,
       "weighted_score": 0.65,
-      "avg_correctness": 6.3,
+      "avg_correctness": 6.2,
       "avg_specificity": 8.0,
       "avg_actionability": 8.0
     },
@@ -35,7 +35,7 @@
       "ci_low": 0.109,
       "ci_high": 0.52,
       "weighted_score": 0.3,
-      "avg_correctness": 4.1,
+      "avg_correctness": 4.0,
       "avg_specificity": 7.2,
       "avg_actionability": 7.1
     }
@@ -50,9 +50,9 @@
       "ci_low": 0.3,
       "ci_high": 0.903,
       "weighted_score": 0.667,
-      "avg_correctness": 6.6,
-      "avg_specificity": 8.6,
-      "avg_actionability": 8.0,
+      "avg_correctness": 6.0,
+      "avg_specificity": 8.5,
+      "avg_actionability": 7.8,
       "split": "dev"
     },
     "churn": {
@@ -120,7 +120,7 @@
       "ci_low": 0.0,
       "ci_high": 0.562,
       "weighted_score": 0.0,
-      "avg_correctness": 3.5,
+      "avg_correctness": 3.0,
       "avg_specificity": 7.0,
       "avg_actionability": 7.0,
       "split": "heldout"
@@ -154,8 +154,5 @@
       "split": "heldout"
     }
   },
-  "errored_cases": [
-    "fraud_03",
-    "adult_00"
-  ]
+  "errored_cases": []
 }

@@ -7,16 +7,7 @@
   "avg_correctness": 5.1,
   "avg_specificity": 7.2,
   "avg_actionability": 7.2,
-  "errors": [
-    {
-      "case_id": "fraud_03",
-      "error": "Reporter: 504 DEADLINE_EXCEEDED. {'error': {'code': 504, 'message': 'Deadline expired before operation could complete.', 'status': 'DEADLINE_EXCEEDED'}}"
-    },
-    {
-      "case_id": "adult_00",
-      "error": "Reporter: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}"
-    }
-  ],
+  "errors": [],
   "detailed": [
     {
       "case_id": "fraud_00",
@@ -543,6 +534,38 @@
       },
       "human_root_cause": "Zero recent payment and bill amounts (PAY_AMT1=0.0, BILL_AMT1=0.0, PAY_AMT3=0.0) provided weak signals while low-risk attributes kept prediction at non-default (0) on an actual default.",
       "ai_root_cause": "PAY_0 serves as the primary driver of misclassifications, alongside PAY_2 and PAY_3 as secondary features. Moderate or favorable PAY_0 values between -2.01 and 0.0 pull predictions toward the non-default class and cause false negatives, while severe PAY_0 values and opposing counterfactual increases of 2.00 push toward the default class and get overridden or cause false positives.",
+      "ai_severity": "HIGH",
+      "ai_confidence": 0.85
+    },
+    {
+      "case_id": "fraud_03",
+      "model": "fraud",
+      "match_score": 0.0,
+      "match_label": "NO_MATCH",
+      "judge": {
+        "correctness": 3,
+        "specificity": 8,
+        "actionability": 7,
+        "overall": 6
+      },
+      "human_root_cause": "High V4 of 4.1735 and negative V14 of -2.9542 pushed toward fraud, but borderline interactions kept the score below threshold and missed the fraud.",
+      "ai_root_cause": "The primary driver V14, operating alongside V4 and V17, causes failures because moderate and positive values in V14 pull predictions toward safe non-fraud classes and miss actual fraud, while elevated V4 values push predictions toward false positives. Conversely, counterfactual shifts requiring substantial decreases in V14 illustrate how the model overly relies on extreme negative thresholds to confirm fraud.",
+      "ai_severity": "HIGH",
+      "ai_confidence": 0.85
+    },
+    {
+      "case_id": "adult_00",
+      "model": "adult",
+      "match_score": 0.0,
+      "match_label": "NO_MATCH",
+      "judge": {
+        "correctness": 2,
+        "specificity": 7,
+        "actionability": 7,
+        "overall": 5
+      },
+      "human_root_cause": "Low hours_per_week of 5.0, education_num of 10.0, and capital_gain of 0.0 pulled prediction to <=50K (0), overriding marital_status of 2.0 and relationship of 5.0.",
+      "ai_root_cause": "The primary feature relationship drives failures when falling within the range of (-0.005, 1.0], accompanied by secondary features education_num and marital_status. Favorable or moderate values in relationship and marital_status pull predictions toward lower income classes and cause false negatives, while severe values or opposing shifts in capital_gain and education_num push predictions toward higher income classes and cause false positives.",
       "ai_severity": "HIGH",
       "ai_confidence": 0.85
     }

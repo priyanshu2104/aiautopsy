@@ -68,9 +68,9 @@ I hand-labeled **35 failures across 8 datasets** with the root cause I read from
 
 | Correctness | Specificity | Actionability |
 |---|---|---|
-| 5.4 | 7.7 | 7.6 |
+| 5.2 | 7.7 | 7.6 |
 
-_2 case(s) errored due to transient Gemini 503/504 API timeouts and are counted as misses: `fraud_03`, `adult_00`._
+_Two cases (`fraud_03`, `adult_00`) were re-run with the same pipeline, prompt, and judge after transient Gemini 503/504 API timeouts (`scripts/rerun_errored.py`)._
 
 *Manual spot-check of the judge (`scripts/spot_check_judge.py`, 10 sampled cases): agreed with the judge's verdict on **7/10** cases (2 `NO_MATCH` verdicts on `diabetes_00`/`diabetes_02` were overly strict on range boundaries, and 1 `MATCH` on `diabetes_01` was overly generous).*
 
