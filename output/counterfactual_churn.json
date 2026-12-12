@@ -1,11 +1,13 @@
 {
   "agent": "counterfactual",
-  "version": "1.0",
+  "version": "1.1",
   "method": "manual_perturbation",
   "attempted": 10,
   "found": 6,
   "success_rate": 0.6,
   "avg_features_to_flip": 1.0,
+  "median_pct_change": 10.0,
+  "brittleness": "brittle",
   "examples": [
     {
       "features_changed": [
@@ -29,32 +31,32 @@
         "tenure"
       ],
       "delta": {
-        "tenure": -23.8
+        "tenure": -24.0
       },
       "original_value": {
         "tenure": 60.0
       },
       "counterfactual_value": {
-        "tenure": 36.2
+        "tenure": 36.0
       },
-      "pct_change": 35.0,
+      "pct_change": 35.3,
       "prediction_flipped": true,
       "row_id": 2
     },
     {
       "features_changed": [
-        "tenure"
+        "TotalCharges"
       ],
       "delta": {
-        "tenure": -2.0
+        "TotalCharges": -190.25
       },
       "original_value": {
-        "tenure": 3.0
+        "TotalCharges": 209.1
       },
       "counterfactual_value": {
-        "tenure": 1.0
+        "TotalCharges": 18.85
       },
-      "pct_change": 5.0,
+      "pct_change": 2.4,
       "prediction_flipped": true,
       "row_id": 4
     },
@@ -77,18 +79,18 @@
     },
     {
       "features_changed": [
-        "tenure"
+        "TotalCharges"
       ],
       "delta": {
-        "tenure": 3.4
+        "TotalCharges": -0.9
       },
       "original_value": {
-        "tenure": 1.0
+        "TotalCharges": 19.75
       },
       "counterfactual_value": {
-        "tenure": 4.4
+        "TotalCharges": 18.85
       },
-      "pct_change": 5.0,
+      "pct_change": 0.0,
       "prediction_flipped": true,
       "row_id": 8
     },
@@ -97,15 +99,15 @@
         "gender"
       ],
       "delta": {
-        "gender": -0.5
+        "gender": -1.0
       },
       "original_value": {
         "gender": 1.0
       },
       "counterfactual_value": {
-        "gender": 0.5
+        "gender": 0.0
       },
-      "pct_change": 50.0,
+      "pct_change": 100.0,
       "prediction_flipped": true,
       "row_id": 9
     }

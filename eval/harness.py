@@ -80,11 +80,13 @@ def _call_with_fallback(client, prompt: str, max_output_tokens: int, json_mode: 
             if any(
                 code in msg
                 for code in (
+                    "502",
                     "503",
                     "504",
                     "429",
                     "404",
                     "400",
+                    "Bad Gateway",
                     "UNAVAILABLE",
                     "DEADLINE_EXCEEDED",
                     "INVALID_ARGUMENT",

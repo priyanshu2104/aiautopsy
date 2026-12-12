@@ -109,7 +109,7 @@ def build_context(job: dict) -> dict:
         "total_failures": inv.get("total_failures", 0),
         "cf_found": cf.get("found", 0),
         "cf_attempted": cf.get("attempted", 0),
-        "avg_features_to_flip": cf.get("avg_features_to_flip", 0),
+        "median_pct_change": cf.get("median_pct_change"),
         "features": features,
         "patterns": patterns,
         "cf_sentences": cf_sentences,

@@ -248,3 +248,6 @@ Thumbs.db
 
 # Generated PDF reports
 output/*.pdf
+
+# Eval backups
+eval/*.backup.json

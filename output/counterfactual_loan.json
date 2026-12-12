@@ -1,26 +1,28 @@
 {
   "agent": "counterfactual",
-  "version": "1.0",
+  "version": "1.1",
   "method": "manual_perturbation",
   "attempted": 10,
   "found": 8,
   "success_rate": 0.8,
   "avg_features_to_flip": 1.0,
+  "median_pct_change": 10.2,
+  "brittleness": "moderate",
   "examples": [
     {
       "features_changed": [
-        "loan_grade"
+        "person_emp_length"
       ],
       "delta": {
-        "loan_grade": -0.5
+        "person_emp_length": 3.0
       },
       "original_value": {
-        "loan_grade": 3.0
+        "person_emp_length": 9.0
       },
       "counterfactual_value": {
-        "loan_grade": 2.5
+        "person_emp_length": 12.0
       },
-      "pct_change": 10.0,
+      "pct_change": 10.3,
       "prediction_flipped": true,
       "row_id": 0
     },
@@ -29,15 +31,15 @@
         "loan_grade"
       ],
       "delta": {
-        "loan_grade": 1.75
+        "loan_grade": 2.0
       },
       "original_value": {
         "loan_grade": 1.0
       },
       "counterfactual_value": {
-        "loan_grade": 2.75
+        "loan_grade": 3.0
       },
-      "pct_change": 35.0,
+      "pct_change": 40.0,
       "prediction_flipped": true,
       "row_id": 1
     },
@@ -54,7 +56,7 @@
       "counterfactual_value": {
         "person_income": 9600.0
       },
-      "pct_change": 5.0,
+      "pct_change": 3.8,
       "prediction_flipped": true,
       "row_id": 2
     },
@@ -88,7 +90,7 @@
       "counterfactual_value": {
         "person_income": 9600.0
       },
-      "pct_change": 5.0,
+      "pct_change": 3.5,
       "prediction_flipped": true,
       "row_id": 6
     },
@@ -97,15 +99,15 @@
         "loan_grade"
       ],
       "delta": {
-        "loan_grade": 1.75
+        "loan_grade": 2.0
       },
       "original_value": {
         "loan_grade": 1.0
       },
       "counterfactual_value": {
-        "loan_grade": 2.75
+        "loan_grade": 3.0
       },
-      "pct_change": 35.0,
+      "pct_change": 40.0,
       "prediction_flipped": true,
       "row_id": 7
     },

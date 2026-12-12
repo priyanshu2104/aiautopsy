@@ -57,12 +57,14 @@
     },
     "counterfactual": {
       "agent": "counterfactual",
-      "version": "1.0",
+      "version": "1.1",
       "method": "manual_perturbation",
       "attempted": 10,
       "found": 8,
       "success_rate": 0.8,
       "avg_features_to_flip": 1.0,
+      "median_pct_change": 35.0,
+      "brittleness": "robust",
       "examples": [
         {
           "features_changed": [
@@ -83,16 +85,16 @@
         },
         {
           "features_changed": [
-            "V14"
+            "V4"
           ],
           "delta": {
-            "V14": 3.5305
+            "V4": -1.9274
           },
           "original_value": {
-            "V14": -3.8381
+            "V4": 4.0025
           },
           "counterfactual_value": {
-            "V14": -0.3076
+            "V4": 2.0751
           },
           "pct_change": 35.0,
           "prediction_flipped": true,
@@ -204,18 +206,20 @@
     },
     "report": {
       "severity": "HIGH",
-      "executive_summary": "The Credit Card Fraud Detector exhibits significant misclassifications driven heavily by feature V14, alongside contributing features V4 and V17. With a peak failure rate of 38.9% in specific feature intervals, targeted remediation is required to improve reliability.",
-      "root_cause": "Moderate V14 values in the range (-0.446, 1.571] and protective V4 or V17 ranges pull predictions toward non-fraud and generate false negatives, while severe V14 extremes in negative intervals and opposing counterfactual shifts push scores toward fraud and trigger false positives. Adjusting these primary feature thresholds and retraining on edge cases will resolve these directional biases.",
+      "executive_summary": "The Credit Card Fraud Detector exhibits a high failure rate concentrated in specific transaction feature ranges. The model struggles primarily with intermediate and moderately elevated values of V14, V4, and V17.",
+      "root_cause": "V14 is the primary driver of misclassifications, supported by V4 and V17. Favorable or moderate V14 values and protective secondary features pull predictions toward legitimate classes and cause false negatives, while severe V14 elevations and opposing counterfactual shifts push toward fraud and cause false positives.",
       "failure_patterns": [
         "Pattern 1: V14 in (-0.446, 1.571]: 7 failures (38.9%)",
         "Pattern 2: V14 in (-2.464, -0.446]: 6 failures (33.3%)",
-        "Pattern 3: V4 in (3.092, 4.194]: 6 failures (33.3%)"
+        "Pattern 3: V14 in (-4.481, -2.464]: 3 failures (16.7%)",
+        "Pattern 4: V4 in (3.092, 4.194]: 6 failures (33.3%)",
+        "Pattern 5: V4 in (1.991, 3.092]: 5 failures (27.8%)"
       ],
-      "counterfactual_insight": "An average of 1.0 features to flip prediction is required to correct these misclassifications with an 80% success rate.",
+      "counterfactual_insight": "The median change needed to flip a wrong prediction is 35.0% of the feature's range, indicating that the model is robust.",
       "recommendations": [
-        "Recalibrate decision thresholds for V14 when values fall between (-0.446, 1.571] to reduce false negatives.",
-        "Collect 300+ additional training samples where V4 ranges between (3.092, 4.194] to improve fraud detection sensitivity.",
-        "Incorporate synthetic counterfactual augmentations targeting V14 shifts of 1.01 to 5.04 to stabilize boundary classifications."
+        "Collect 100+ training samples for transactions where V14 falls in (-0.446, 1.571] and V4 is between 3.092 and 4.194 \u2014 current failure rate is 38.9%.",
+        "Retrain the decision boundary for V14 in the range (-2.464, 1.571] to mitigate false negatives.",
+        "Incorporate interaction terms between V14, V4, and V17 to improve fraud separation in moderate feature ranges."
       ],
       "confidence": 0.85,
       "agent": "reporter",
@@ -224,11 +228,11 @@
       "llm_model": "gemini-flash-lite-latest"
     },
     "timing": {
-      "agent1_s": 1.62,
-      "agent2_s": 0.83,
-      "agent3_s": 10.92
+      "agent1_s": 1.22,
+      "agent2_s": 0.33,
+      "agent3_s": 3.62
     },
-    "total_s": 13.37,
+    "total_s": 5.17,
     "error": null
   },
   "demo-churn": {
@@ -243,15 +247,15 @@
       "top_features": [
         {
           "feature": "Contract",
-          "mean_abs_shap": 0.0816
+          "mean_abs_shap": 0.0818
         },
         {
           "feature": "tenure",
-          "mean_abs_shap": 0.0687
+          "mean_abs_shap": 0.073
         },
         {
           "feature": "OnlineSecurity",
-          "mean_abs_shap": 0.0483
+          "mean_abs_shap": 0.0489
         }
       ],
       "failure_patterns": [
@@ -289,12 +293,14 @@
     },
     "counterfactual": {
       "agent": "counterfactual",
-      "version": "1.0",
+      "version": "1.1",
       "method": "manual_perturbation",
       "attempted": 10,
       "found": 6,
       "success_rate": 0.6,
       "avg_features_to_flip": 1.0,
+      "median_pct_change": 10.0,
+      "brittleness": "brittle",
       "examples": [
         {
           "features_changed": [
@@ -318,32 +324,32 @@
             "tenure"
           ],
           "delta": {
-            "tenure": -23.8
+            "tenure": -24.0
           },
           "original_value": {
             "tenure": 60.0
           },
           "counterfactual_value": {
-            "tenure": 36.2
+            "tenure": 36.0
           },
-          "pct_change": 35.0,
+          "pct_change": 35.3,
           "prediction_flipped": true,
           "row_id": 2
         },
         {
           "features_changed": [
-            "tenure"
+            "TotalCharges"
           ],
           "delta": {
-            "tenure": -2.0
+            "TotalCharges": -190.25
           },
           "original_value": {
-            "tenure": 3.0
+            "TotalCharges": 209.1
           },
           "counterfactual_value": {
-            "tenure": 1.0
+            "TotalCharges": 18.85
           },
-          "pct_change": 5.0,
+          "pct_change": 2.4,
           "prediction_flipped": true,
           "row_id": 4
         },
@@ -366,18 +372,18 @@
         },
         {
           "features_changed": [
-            "tenure"
+            "TotalCharges"
           ],
           "delta": {
-            "tenure": 3.4
+            "TotalCharges": -0.9
           },
           "original_value": {
-            "tenure": 1.0
+            "TotalCharges": 19.75
           },
           "counterfactual_value": {
-            "tenure": 4.4
+            "TotalCharges": 18.85
           },
-          "pct_change": 5.0,
+          "pct_change": 0.0,
           "prediction_flipped": true,
           "row_id": 8
         },
@@ -386,15 +392,15 @@
             "gender"
           ],
           "delta": {
-            "gender": -0.5
+            "gender": -1.0
           },
           "original_value": {
             "gender": 1.0
           },
           "counterfactual_value": {
-            "gender": 0.5
+            "gender": 0.0
           },
-          "pct_change": 50.0,
+          "pct_change": 100.0,
           "prediction_flipped": true,
           "row_id": 9
         }
@@ -402,32 +408,33 @@
     },
     "report": {
       "severity": "HIGH",
-      "executive_summary": "The Telco Customer Churn Predictor exhibits a critical failure rate concentrated primarily in low-duration contract segments. A massive 83.5% of total mispredictions occur when Contract values fall within the range of (-0.002, 0.4].",
-      "root_cause": "The primary driver of model failures is Contract, alongside secondary drivers tenure and OnlineSecurity. Low or short-term Contract values combined with low tenure ranges (0.932 to 14.6) suppress churn probabilities toward class 0 causing false negatives, while counterfactual shifts in MonthlyCharges and tenure push borderline cases into class 1 resulting in false positives.",
+      "executive_summary": "The Telco Customer Churn Predictor exhibits an 83.5% failure rate driven primarily by the Contract feature. Model performance degrades significantly when processing short-tenure customers on month-to-month agreements.",
+      "root_cause": "Contract is the primary driver of misclassifications, interacting with tenure and OnlineSecurity. Favorable or moderate Contract values and protective OnlineSecurity settings pull predictions toward safe non-churn classes and cause false negatives, while severe Contract values and higher MonthlyCharges push toward churn and trigger false positives.",
       "failure_patterns": [
-        "Contract in (-0.002, 0.4]: 259 failures (83.5% failure rate)",
-        "tenure in (0.932, 14.6]: 152 failures (49.0% failure rate)",
-        "tenure in (14.6, 28.2]: 62 failures (20.0% failure rate)",
-        "Contract in (0.8, 1.2]: 43 failures (13.9% failure rate)"
+        "Contract in (-0.002, 0.4]: 259 failures (83.5%)",
+        "tenure in (0.932, 14.6]: 152 failures (49.0%)",
+        "Contract in (0.8, 1.2]: 43 failures (13.9%)",
+        "tenure in (14.6, 28.2]: 62 failures (20.0%)",
+        "Contract in (1.6, 2.0]: 8 failures (2.6%)"
       ],
-      "counterfactual_insight": "Predictions can be successfully corrected by altering an average of only 1.0 feature, achieving a 60% counterfactual success rate.",
+      "counterfactual_insight": "A median change of 10.0% of the feature's range was required to flip a wrong prediction, indicating that the model is brittle.",
       "recommendations": [
-        "Retrain the model with 500+ additional samples targeting low Contract values in (-0.002, 0.4] and low tenure between 0.932 and 14.6 months to address the 83.5% failure concentration.",
-        "Adjust decision boundary logic for instances where MonthlyCharges exceeds 74.95 to prevent minor price variations of +/- 9.44 (10.0%) from causing erroneous prediction flips.",
-        "Introduce explicit interaction features between Contract, tenure (0.932-14.6 months), and OnlineSecurity to better capture churn risk in short-term subscriptions."
+        "Collect 150+ additional samples for customers with Contract in (-0.002, 0.4] and tenure < 14.6 months, as the current failure rate is 83.5%.",
+        "Recalibrate decision thresholds for MonthlyCharges when values exceed $78.55 to reduce false positives driven by pricing sensitivity.",
+        "Add interaction terms between Contract, tenure, and OnlineSecurity to better capture churn dynamics for customers with short tenures."
       ],
       "confidence": 0.85,
       "agent": "reporter",
       "version": "1.0",
       "model_name": "Telco Customer Churn Predictor",
-      "llm_model": "gemini-3.5-flash"
+      "llm_model": "gemini-flash-lite-latest"
     },
     "timing": {
-      "agent1_s": 5.15,
+      "agent1_s": 2.53,
       "agent2_s": 0.3,
-      "agent3_s": 27.53
+      "agent3_s": 1.77
     },
-    "total_s": 32.98,
+    "total_s": 4.6,
     "error": null
   },
   "demo-loan": {
@@ -442,15 +449,15 @@
       "top_features": [
         {
           "feature": "loan_grade",
-          "mean_abs_shap": 0.079
+          "mean_abs_shap": 0.0731
         },
         {
           "feature": "loan_percent_income",
-          "mean_abs_shap": 0.0727
+          "mean_abs_shap": 0.0719
         },
         {
           "feature": "person_home_ownership",
-          "mean_abs_shap": 0.058
+          "mean_abs_shap": 0.0567
         }
       ],
       "failure_patterns": [
@@ -488,27 +495,29 @@
     },
     "counterfactual": {
       "agent": "counterfactual",
-      "version": "1.0",
+      "version": "1.1",
       "method": "manual_perturbation",
       "attempted": 10,
       "found": 8,
       "success_rate": 0.8,
       "avg_features_to_flip": 1.0,
+      "median_pct_change": 10.2,
+      "brittleness": "moderate",
       "examples": [
         {
           "features_changed": [
-            "loan_grade"
+            "person_emp_length"
           ],
           "delta": {
-            "loan_grade": -0.5
+            "person_emp_length": 3.0
           },
           "original_value": {
-            "loan_grade": 3.0
+            "person_emp_length": 9.0
           },
           "counterfactual_value": {
-            "loan_grade": 2.5
+            "person_emp_length": 12.0
           },
-          "pct_change": 10.0,
+          "pct_change": 10.3,
           "prediction_flipped": true,
           "row_id": 0
         },
@@ -517,15 +526,15 @@
             "loan_grade"
           ],
           "delta": {
-            "loan_grade": 1.75
+            "loan_grade": 2.0
           },
           "original_value": {
             "loan_grade": 1.0
           },
           "counterfactual_value": {
-            "loan_grade": 2.75
+            "loan_grade": 3.0
           },
-          "pct_change": 35.0,
+          "pct_change": 40.0,
           "prediction_flipped": true,
           "row_id": 1
         },
@@ -542,7 +551,7 @@
           "counterfactual_value": {
             "person_income": 9600.0
           },
-          "pct_change": 5.0,
+          "pct_change": 3.8,
           "prediction_flipped": true,
           "row_id": 2
         },
@@ -576,7 +585,7 @@
           "counterfactual_value": {
             "person_income": 9600.0
           },
-          "pct_change": 5.0,
+          "pct_change": 3.5,
           "prediction_flipped": true,
           "row_id": 6
         },
@@ -585,15 +594,15 @@
             "loan_grade"
           ],
           "delta": {
-            "loan_grade": 1.75
+            "loan_grade": 2.0
           },
           "original_value": {
             "loan_grade": 1.0
           },
           "counterfactual_value": {
-            "loan_grade": 2.75
+            "loan_grade": 3.0
           },
-          "pct_change": 35.0,
+          "pct_change": 40.0,
           "prediction_flipped": true,
           "row_id": 7
         },
@@ -635,18 +644,19 @@
     },
     "report": {
       "severity": "HIGH",
-      "executive_summary": "The Credit Risk Loan Classifier exhibits a high failure rate concentrated in specific borrower risk tiers. Model performance degrades significantly when evaluating loans with lower grade values.",
-      "root_cause": "The primary root cause is driven by loan_grade, supported by loan_percent_income and person_home_ownership as secondary and tertiary drivers. Lower loan_grade values in the range (-0.005, 1.0] and (1.0, 2.0] pull predictions toward safe classifications and miss true defaults (false negatives), whereas severe loan_percent_income values or opposing counterfactual shifts push predictions toward default and cause false positives.",
+      "executive_summary": "The Credit Risk Loan Classifier exhibits a high failure rate concentrated in low loan_grade intervals, missing true defaults due to conflicting feature interactions. Specifically, 45.3% of failures occur when loan_grade falls within (-0.005, 1.0].",
+      "root_cause": "The model's errors are primarily driven by loan_grade, supported by loan_percent_income and person_home_ownership. Favorable numerical risk tiers and moderate feature values pull predictions toward safe non-default classes and miss true risks (false negatives), whereas severe primary values or opposing counterfactual shifts push toward default and cause false positives.",
       "failure_patterns": [
-        "Pattern 1: loan_grade in (-0.005, 1.0]: 191 failures (45.3%)",
-        "Pattern 2: loan_grade in (1.0, 2.0]: 143 failures (33.9%)",
-        "Pattern 3: loan_grade in (2.0, 3.0]: 57 failures (13.5%)"
+        "loan_grade in (-0.005, 1.0]: 191 failures (45.3%)",
+        "loan_grade in (1.0, 2.0]: 143 failures (33.9%)",
+        "loan_grade in (2.0, 3.0]: 57 failures (13.5%)",
+        "loan_grade in (3.0, 4.0]: 22 failures (5.2%)"
       ],
-      "counterfactual_insight": "An average of 1.0 features need to be flipped by a success rate of 80% to correct the model predictions.",
+      "counterfactual_insight": "A median percentage change of 10.2% of the feature's range was required to flip wrong predictions, indicating moderate model brittleness.",
       "recommendations": [
-        "Collect 200+ samples for borrowers with loan_grade in (-0.005, 1.0] and loan_percent_income > 0.20 \u2014 current failure rate is 45.3%",
-        "Adjust decision thresholds for loan_grade between 1.0 and 2.0 to reduce false negatives where loan_grade is underestimated",
-        "Incorporate interaction terms between loan_grade, loan_percent_income, and person_home_ownership to better handle moderate risk profiles"
+        "Collect 200+ additional training samples for borrowers where loan_grade is in (-0.005, 1.0] and loan_percent_income is elevated \u2014 current failure rate is 45.3%.",
+        "Incorporate interaction terms between loan_grade and person_home_ownership to better evaluate low-grade loan risk.",
+        "Adjust decision thresholds for applicants with person_emp_length < 9.00 years to prevent false negatives on low loan_grade categories."
       ],
       "confidence": 0.85,
       "agent": "reporter",
@@ -655,11 +665,1272 @@
       "llm_model": "gemini-flash-lite-latest"
     },
     "timing": {
-      "agent1_s": 10.65,
+      "agent1_s": 3.9,
       "agent2_s": 0.3,
-      "agent3_s": 8.91
+      "agent3_s": 1.64
     },
-    "total_s": 19.86,
+    "total_s": 5.84,
+    "error": null
+  },
+  "demo-titanic": {
+    "status": "complete",
+    "demo": true,
+    "model_name": "Titanic Survival Predictor",
+    "investigator": {
+      "agent": "investigator",
+      "version": "1.0",
+      "model": "Titanic Survival Predictor",
+      "total_failures": 52,
+      "top_features": [
+        {
+          "feature": "Sex",
+          "mean_abs_shap": 0.1902
+        },
+        {
+          "feature": "Pclass",
+          "mean_abs_shap": 0.0853
+        },
+        {
+          "feature": "Fare",
+          "mean_abs_shap": 0.0737
+        }
+      ],
+      "failure_patterns": [
+        {
+          "feature": "Sex",
+          "range": "(0.8, 1.0]",
+          "failure_count": 32,
+          "failure_rate": 0.615
+        },
+        {
+          "feature": "Sex",
+          "range": "(-0.001, 0.2]",
+          "failure_count": 20,
+          "failure_rate": 0.385
+        },
+        {
+          "feature": "Pclass",
+          "range": "(2.6, 3.0]",
+          "failure_count": 34,
+          "failure_rate": 0.654
+        },
+        {
+          "feature": "Pclass",
+          "range": "(0.998, 1.4]",
+          "failure_count": 15,
+          "failure_rate": 0.288
+        },
+        {
+          "feature": "Pclass",
+          "range": "(1.8, 2.2]",
+          "failure_count": 3,
+          "failure_rate": 0.058
+        }
+      ]
+    },
+    "counterfactual": {
+      "agent": "counterfactual",
+      "version": "1.1",
+      "method": "manual_perturbation",
+      "attempted": 10,
+      "found": 9,
+      "success_rate": 0.9,
+      "avg_features_to_flip": 1.0,
+      "median_pct_change": 10.0,
+      "brittleness": "brittle",
+      "examples": [
+        {
+          "features_changed": [
+            "Fare"
+          ],
+          "delta": {
+            "Fare": 51.2329
+          },
+          "original_value": {
+            "Fare": 6.975
+          },
+          "counterfactual_value": {
+            "Fare": 58.2079
+          },
+          "pct_change": 10.0,
+          "prediction_flipped": true,
+          "row_id": 0
+        },
+        {
+          "features_changed": [
+            "Fare"
+          ],
+          "delta": {
+            "Fare": 51.2329
+          },
+          "original_value": {
+            "Fare": 8.05
+          },
+          "counterfactual_value": {
+            "Fare": 59.2829
+          },
+          "pct_change": 10.0,
+          "prediction_flipped": true,
+          "row_id": 1
+        },
+        {
+          "features_changed": [
+            "Fare"
+          ],
+          "delta": {
+            "Fare": 51.2329
+          },
+          "original_value": {
+            "Fare": 16.1
+          },
+          "counterfactual_value": {
+            "Fare": 67.3329
+          },
+          "pct_change": 10.0,
+          "prediction_flipped": true,
+          "row_id": 2
+        },
+        {
+          "features_changed": [
+            "Fare"
+          ],
+          "delta": {
+            "Fare": 25.6165
+          },
+          "original_value": {
+            "Fare": 27.75
+          },
+          "counterfactual_value": {
+            "Fare": 53.3665
+          },
+          "pct_change": 5.0,
+          "prediction_flipped": true,
+          "row_id": 3
+        },
+        {
+          "features_changed": [
+            "Age"
+          ],
+          "delta": {
+            "Age": -26.0
+          },
+          "original_value": {
+            "Age": 28.0
+          },
+          "counterfactual_value": {
+            "Age": 2.0
+          },
+          "pct_change": 43.3,
+          "prediction_flipped": true,
+          "row_id": 4
+        },
+        {
+          "features_changed": [
+            "Age"
+          ],
+          "delta": {
+            "Age": -3.0
+          },
+          "original_value": {
+            "Age": 9.0
+          },
+          "counterfactual_value": {
+            "Age": 6.0
+          },
+          "pct_change": 5.0,
+          "prediction_flipped": true,
+          "row_id": 6
+        },
+        {
+          "features_changed": [
+            "Fare"
+          ],
+          "delta": {
+            "Fare": 51.2329
+          },
+          "original_value": {
+            "Fare": 16.1
+          },
+          "counterfactual_value": {
+            "Fare": 67.3329
+          },
+          "pct_change": 10.0,
+          "prediction_flipped": true,
+          "row_id": 7
+        },
+        {
+          "features_changed": [
+            "Sex"
+          ],
+          "delta": {
+            "Sex": -1.0
+          },
+          "original_value": {
+            "Sex": 1.0
+          },
+          "counterfactual_value": {
+            "Sex": 0.0
+          },
+          "pct_change": 100.0,
+          "prediction_flipped": true,
+          "row_id": 8
+        },
+        {
+          "features_changed": [
+            "Fare"
+          ],
+          "delta": {
+            "Fare": 25.6165
+          },
+          "original_value": {
+            "Fare": 56.4958
+          },
+          "counterfactual_value": {
+            "Fare": 82.1123
+          },
+          "pct_change": 5.0,
+          "prediction_flipped": true,
+          "row_id": 9
+        }
+      ]
+    },
+    "report": {
+      "severity": "HIGH",
+      "executive_summary": "The Titanic Survival Predictor model exhibits a high failure rate driven primarily by demographic and socioeconomic features. These misclassifications stem from over-relying on coarse categorical splits and under-valuing financial or contextual indicators.",
+      "root_cause": "Sex is the primary driver of failure, supplemented by Pclass and Fare, where moderate or vulnerable demographic and class categories (such as Sex in (0.8, 1.0] and Pclass in (2.6, 3.0]) pull predictions toward the negative class and cause false negatives. Conversely, severe economic values or lower secondary features like Age and Fare push predictions in opposing directions and fail when models ignore minor financial variations that require counterfactual correction.",
+      "failure_patterns": [
+        "Pattern 1: Sex in (0.8, 1.0] accounts for 32 failures with a 61.5% failure rate",
+        "Pattern 2: Pclass in (2.6, 3.0] accounts for 34 failures with a 65.4% failure rate",
+        "Pattern 3: Sex in (-0.001, 0.2] accounts for 20 failures with a 38.5% failure rate"
+      ],
+      "counterfactual_insight": "The median change needed to flip a wrong prediction was 10.0% of the feature's range, indicating that the model is brittle and sensitive to small variations in Fare.",
+      "recommendations": [
+        "Collect 150+ samples for passengers with Pclass in (2.6, 3.0] and Sex in (0.8, 1.0] where current failure rates exceed 60%.",
+        "Retrain the model with interaction terms between Fare and Pclass to capture non-linear survival advantages for lower-class passengers.",
+        "Adjust decision thresholds for passengers paying a Fare below 20.00 to reduce false negatives among budget travelers."
+      ],
+      "confidence": 0.85,
+      "agent": "reporter",
+      "version": "1.0",
+      "model_name": "Titanic Survival Predictor",
+      "llm_model": "gemini-flash-lite-latest"
+    },
+    "timing": {
+      "agent1_s": 0.06,
+      "agent2_s": 0.29,
+      "agent3_s": 1.82
+    },
+    "total_s": 2.18,
+    "error": null
+  },
+  "demo-heart": {
+    "status": "complete",
+    "demo": true,
+    "model_name": "Heart Failure Mortality Predictor",
+    "investigator": {
+      "agent": "investigator",
+      "version": "1.0",
+      "model": "Heart Failure Mortality Predictor",
+      "total_failures": 18,
+      "top_features": [
+        {
+          "feature": "time",
+          "mean_abs_shap": 0.1572
+        },
+        {
+          "feature": "serum_creatinine",
+          "mean_abs_shap": 0.145
+        },
+        {
+          "feature": "ejection_fraction",
+          "mean_abs_shap": 0.0589
+        }
+      ],
+      "failure_patterns": [
+        {
+          "feature": "time",
+          "range": "(95.2, 134.8]",
+          "failure_count": 5,
+          "failure_rate": 0.278
+        },
+        {
+          "feature": "time",
+          "range": "(55.6, 95.2]",
+          "failure_count": 4,
+          "failure_rate": 0.222
+        },
+        {
+          "feature": "time",
+          "range": "(15.802, 55.6]",
+          "failure_count": 3,
+          "failure_rate": 0.167
+        },
+        {
+          "feature": "time",
+          "range": "(134.8, 174.4]",
+          "failure_count": 3,
+          "failure_rate": 0.167
+        },
+        {
+          "feature": "time",
+          "range": "(174.4, 214.0]",
+          "failure_count": 3,
+          "failure_rate": 0.167
+        }
+      ]
+    },
+    "counterfactual": {
+      "agent": "counterfactual",
+      "version": "1.1",
+      "method": "manual_perturbation",
+      "attempted": 10,
+      "found": 9,
+      "success_rate": 0.9,
+      "avg_features_to_flip": 1.0,
+      "median_pct_change": 20.0,
+      "brittleness": "moderate",
+      "examples": [
+        {
+          "features_changed": [
+            "time"
+          ],
+          "delta": {
+            "time": 10.0
+          },
+          "original_value": {
+            "time": 54.0
+          },
+          "counterfactual_value": {
+            "time": 64.0
+          },
+          "pct_change": 5.1,
+          "prediction_flipped": true,
+          "row_id": 1
+        },
+        {
+          "features_changed": [
+            "serum_creatinine"
+          ],
+          "delta": {
+            "serum_creatinine": -1.925
+          },
+          "original_value": {
+            "serum_creatinine": 3.2
+          },
+          "counterfactual_value": {
+            "serum_creatinine": 1.275
+          },
+          "pct_change": 35.0,
+          "prediction_flipped": true,
+          "row_id": 2
+        },
+        {
+          "features_changed": [
+            "serum_creatinine"
+          ],
+          "delta": {
+            "serum_creatinine": -0.275
+          },
+          "original_value": {
+            "serum_creatinine": 1.8
+          },
+          "counterfactual_value": {
+            "serum_creatinine": 1.525
+          },
+          "pct_change": 5.0,
+          "prediction_flipped": true,
+          "row_id": 3
+        },
+        {
+          "features_changed": [
+            "serum_creatinine"
+          ],
+          "delta": {
+            "serum_creatinine": 1.1
+          },
+          "original_value": {
+            "serum_creatinine": 1.2
+          },
+          "counterfactual_value": {
+            "serum_creatinine": 2.3
+          },
+          "pct_change": 20.0,
+          "prediction_flipped": true,
+          "row_id": 4
+        },
+        {
+          "features_changed": [
+            "time"
+          ],
+          "delta": {
+            "time": -99.0
+          },
+          "original_value": {
+            "time": 154.0
+          },
+          "counterfactual_value": {
+            "time": 55.0
+          },
+          "pct_change": 50.0,
+          "prediction_flipped": true,
+          "row_id": 5
+        },
+        {
+          "features_changed": [
+            "creatinine_phosphokinase"
+          ],
+          "delta": {
+            "creatinine_phosphokinase": 99.0
+          },
+          "original_value": {
+            "creatinine_phosphokinase": 99.0
+          },
+          "counterfactual_value": {
+            "creatinine_phosphokinase": 198.0
+          },
+          "pct_change": 5.0,
+          "prediction_flipped": true,
+          "row_id": 6
+        },
+        {
+          "features_changed": [
+            "time"
+          ],
+          "delta": {
+            "time": 40.0
+          },
+          "original_value": {
+            "time": 29.0
+          },
+          "counterfactual_value": {
+            "time": 69.0
+          },
+          "pct_change": 20.2,
+          "prediction_flipped": true,
+          "row_id": 7
+        },
+        {
+          "features_changed": [
+            "creatinine_phosphokinase"
+          ],
+          "delta": {
+            "creatinine_phosphokinase": -99.0
+          },
+          "original_value": {
+            "creatinine_phosphokinase": 270.0
+          },
+          "counterfactual_value": {
+            "creatinine_phosphokinase": 171.0
+          },
+          "pct_change": 5.0,
+          "prediction_flipped": true,
+          "row_id": 8
+        },
+        {
+          "features_changed": [
+            "time"
+          ],
+          "delta": {
+            "time": 70.0
+          },
+          "original_value": {
+            "time": 16.0
+          },
+          "counterfactual_value": {
+            "time": 86.0
+          },
+          "pct_change": 35.4,
+          "prediction_flipped": true,
+          "row_id": 9
+        }
+      ]
+    },
+    "report": {
+      "severity": "MEDIUM",
+      "executive_summary": "The Heart Failure Mortality Predictor exhibits a 27.8% failure rate concentrated in patients with time values between 95.2 and 134.8. These misclassifications stem primarily from sensitivity to time, serum_creatinine, and ejection_fraction.",
+      "root_cause": "Misclassifications are driven primarily by time, serum_creatinine, and ejection_fraction, where moderate time intervals in (95.2, 134.8] pull predictions toward non-mortality and lead to false negatives, while elevated serum_creatinine values push towards mortality and cause false positives that get overridden by follow-up durations.",
+      "failure_patterns": [
+        "Pattern 1: time in (95.2, 134.8]: 5 failures (27.8%)",
+        "Pattern 2: time in (55.6, 95.2]: 4 failures (22.2%)",
+        "Pattern 3: time in (15.802, 55.6]: 3 failures (16.7%)",
+        "Pattern 4: time in (134.8, 174.4]: 3 failures (16.7%)",
+        "Pattern 5: time in (174.4, 214.0]: 3 failures (16.7%)"
+      ],
+      "counterfactual_insight": "With a median_pct_change of 20.0% of the feature's range required to flip wrong predictions, the model shows moderate robustness to counterfactual perturbations.",
+      "recommendations": [
+        "Collect 100+ additional patient samples for cases where time is in (95.2, 134.8] and serum_creatinine is between 1.20 and 3.20, as the current failure rate is 27.8%.",
+        "Recalibrate the decision threshold for serum_creatinine when values exceed 1.80 to reduce false positives driven by borderline renal function.",
+        "Incorporate interaction terms between time and ejection_fraction to better capture mortality risk in patients with follow-up periods between 55.6 and 134.8 days."
+      ],
+      "confidence": 0.85,
+      "agent": "reporter",
+      "version": "1.0",
+      "model_name": "Heart Failure Mortality Predictor",
+      "llm_model": "gemini-flash-lite-latest"
+    },
+    "timing": {
+      "agent1_s": 0.04,
+      "agent2_s": 0.29,
+      "agent3_s": 1.97
+    },
+    "total_s": 2.3,
+    "error": null
+  },
+  "demo-adult": {
+    "status": "complete",
+    "demo": true,
+    "model_name": "Adult Census Income Classifier",
+    "investigator": {
+      "agent": "investigator",
+      "version": "1.0",
+      "model": "Adult Census Income Classifier",
+      "total_failures": 806,
+      "top_features": [
+        {
+          "feature": "relationship",
+          "mean_abs_shap": 0.1084
+        },
+        {
+          "feature": "education_num",
+          "mean_abs_shap": 0.1002
+        },
+        {
+          "feature": "marital_status",
+          "mean_abs_shap": 0.0608
+        }
+      ],
+      "failure_patterns": [
+        {
+          "feature": "relationship",
+          "range": "(-0.005, 1.0]",
+          "failure_count": 698,
+          "failure_rate": 0.866
+        },
+        {
+          "feature": "relationship",
+          "range": "(4.0, 5.0]",
+          "failure_count": 73,
+          "failure_rate": 0.091
+        },
+        {
+          "feature": "relationship",
+          "range": "(3.0, 4.0]",
+          "failure_count": 20,
+          "failure_rate": 0.025
+        },
+        {
+          "feature": "relationship",
+          "range": "(1.0, 2.0]",
+          "failure_count": 9,
+          "failure_rate": 0.011
+        },
+        {
+          "feature": "relationship",
+          "range": "(2.0, 3.0]",
+          "failure_count": 6,
+          "failure_rate": 0.007
+        }
+      ]
+    },
+    "counterfactual": {
+      "agent": "counterfactual",
+      "version": "1.1",
+      "method": "manual_perturbation",
+      "attempted": 10,
+      "found": 10,
+      "success_rate": 1.0,
+      "avg_features_to_flip": 1.0,
+      "median_pct_change": 20.0,
+      "brittleness": "moderate",
+      "examples": [
+        {
+          "features_changed": [
+            "capital_gain"
+          ],
+          "delta": {
+            "capital_gain": 8262.0
+          },
+          "original_value": {
+            "capital_gain": 0.0
+          },
+          "counterfactual_value": {
+            "capital_gain": 8262.0
+          },
+          "pct_change": 20.0,
+          "prediction_flipped": true,
+          "row_id": 0
+        },
+        {
+          "features_changed": [
+            "education_num"
+          ],
+          "delta": {
+            "education_num": 3.0
+          },
+          "original_value": {
+            "education_num": 10.0
+          },
+          "counterfactual_value": {
+            "education_num": 13.0
+          },
+          "pct_change": 20.0,
+          "prediction_flipped": true,
+          "row_id": 1
+        },
+        {
+          "features_changed": [
+            "capital_gain"
+          ],
+          "delta": {
+            "capital_gain": 8262.0
+          },
+          "original_value": {
+            "capital_gain": 0.0
+          },
+          "counterfactual_value": {
+            "capital_gain": 8262.0
+          },
+          "pct_change": 20.0,
+          "prediction_flipped": true,
+          "row_id": 2
+        },
+        {
+          "features_changed": [
+            "capital_gain"
+          ],
+          "delta": {
+            "capital_gain": 8262.0
+          },
+          "original_value": {
+            "capital_gain": 0.0
+          },
+          "counterfactual_value": {
+            "capital_gain": 8262.0
+          },
+          "pct_change": 20.0,
+          "prediction_flipped": true,
+          "row_id": 3
+        },
+        {
+          "features_changed": [
+            "capital_gain"
+          ],
+          "delta": {
+            "capital_gain": 8262.0
+          },
+          "original_value": {
+            "capital_gain": 0.0
+          },
+          "counterfactual_value": {
+            "capital_gain": 8262.0
+          },
+          "pct_change": 20.0,
+          "prediction_flipped": true,
+          "row_id": 4
+        },
+        {
+          "features_changed": [
+            "education_num"
+          ],
+          "delta": {
+            "education_num": -1.0
+          },
+          "original_value": {
+            "education_num": 13.0
+          },
+          "counterfactual_value": {
+            "education_num": 12.0
+          },
+          "pct_change": 6.7,
+          "prediction_flipped": true,
+          "row_id": 5
+        },
+        {
+          "features_changed": [
+            "education_num"
+          ],
+          "delta": {
+            "education_num": -1.0
+          },
+          "original_value": {
+            "education_num": 13.0
+          },
+          "counterfactual_value": {
+            "education_num": 12.0
+          },
+          "pct_change": 6.7,
+          "prediction_flipped": true,
+          "row_id": 6
+        },
+        {
+          "features_changed": [
+            "hours_per_week"
+          ],
+          "delta": {
+            "hours_per_week": -5.0
+          },
+          "original_value": {
+            "hours_per_week": 40.0
+          },
+          "counterfactual_value": {
+            "hours_per_week": 35.0
+          },
+          "pct_change": 5.2,
+          "prediction_flipped": true,
+          "row_id": 7
+        },
+        {
+          "features_changed": [
+            "age"
+          ],
+          "delta": {
+            "age": -4.0
+          },
+          "original_value": {
+            "age": 37.0
+          },
+          "counterfactual_value": {
+            "age": 33.0
+          },
+          "pct_change": 6.2,
+          "prediction_flipped": true,
+          "row_id": 8
+        },
+        {
+          "features_changed": [
+            "capital_gain"
+          ],
+          "delta": {
+            "capital_gain": 8262.0
+          },
+          "original_value": {
+            "capital_gain": 0.0
+          },
+          "counterfactual_value": {
+            "capital_gain": 8262.0
+          },
+          "pct_change": 20.0,
+          "prediction_flipped": true,
+          "row_id": 9
+        }
+      ]
+    },
+    "report": {
+      "severity": "HIGH",
+      "executive_summary": "The Adult Census Income Classifier exhibits a high failure rate concentrated primarily in specific relationship categories and educational levels. Addressing these misclassifications requires targeted feature recalibration and enhanced data collection for vulnerable subgroups.",
+      "root_cause": "The primary failure driver relationship in the range (-0.005, 1.0] accounts for 86.6% of failures, driven by interactions with education_num and marital_status. Favorable or moderate values in relationship pull predictions toward the lower income class and cause false negatives, while severe values or shifts in features like capital_gain push toward the higher income class and cause false positives.",
+      "failure_patterns": [
+        "relationship in (-0.005, 1.0]: 698 failures (86.6%)",
+        "relationship in (4.0, 5.0]: 73 failures (9.1%)",
+        "relationship in (3.0, 4.0]: 20 failures (2.5%)",
+        "relationship in (1.0, 2.0]: 9 failures (1.1%)",
+        "relationship in (2.0, 3.0]: 6 failures (0.7%)"
+      ],
+      "counterfactual_insight": "The median percentage change needed to flip a wrong prediction is 20.0% of the feature's range, indicating moderate model brittleness that can be corrected with targeted feature adjustments.",
+      "recommendations": [
+        "Collect 400+ additional training samples for individuals with relationship in (-0.005, 1.0] where current failure rate is 86.6%.",
+        "Recalibrate decision thresholds for education_num to better handle instances where values fall below 13.0.",
+        "Implement interaction terms between relationship and capital_gain to capture income potential when capital_gain is 0.0."
+      ],
+      "confidence": 0.85,
+      "agent": "reporter",
+      "version": "1.0",
+      "model_name": "Adult Census Income Classifier",
+      "llm_model": "gemini-flash-lite-latest"
+    },
+    "timing": {
+      "agent1_s": 0.74,
+      "agent2_s": 0.3,
+      "agent3_s": 1.47
+    },
+    "total_s": 2.52,
+    "error": null
+  },
+  "demo-diabetes": {
+    "status": "complete",
+    "demo": true,
+    "model_name": "Diabetes Risk Classifier",
+    "investigator": {
+      "agent": "investigator",
+      "version": "1.0",
+      "model": "Diabetes Risk Classifier",
+      "total_failures": 55,
+      "top_features": [
+        {
+          "feature": "Glucose",
+          "mean_abs_shap": 0.1138
+        },
+        {
+          "feature": "BMI",
+          "mean_abs_shap": 0.0591
+        },
+        {
+          "feature": "Age",
+          "mean_abs_shap": 0.0465
+        }
+      ],
+      "failure_patterns": [
+        {
+          "feature": "Glucose",
+          "range": "(116.4, 155.2]",
+          "failure_count": 31,
+          "failure_rate": 0.564
+        },
+        {
+          "feature": "Glucose",
+          "range": "(77.6, 116.4]",
+          "failure_count": 14,
+          "failure_rate": 0.255
+        },
+        {
+          "feature": "Glucose",
+          "range": "(155.2, 194.0]",
+          "failure_count": 9,
+          "failure_rate": 0.164
+        },
+        {
+          "feature": "BMI",
+          "range": "(29.5, 35.2]",
+          "failure_count": 25,
+          "failure_rate": 0.455
+        },
+        {
+          "feature": "BMI",
+          "range": "(23.772, 29.5]",
+          "failure_count": 13,
+          "failure_rate": 0.236
+        }
+      ]
+    },
+    "counterfactual": {
+      "agent": "counterfactual",
+      "version": "1.1",
+      "method": "manual_perturbation",
+      "attempted": 10,
+      "found": 10,
+      "success_rate": 1.0,
+      "avg_features_to_flip": 1.0,
+      "median_pct_change": 20.1,
+      "brittleness": "moderate",
+      "examples": [
+        {
+          "features_changed": [
+            "Glucose"
+          ],
+          "delta": {
+            "Glucose": 39.0
+          },
+          "original_value": {
+            "Glucose": 130.0
+          },
+          "counterfactual_value": {
+            "Glucose": 169.0
+          },
+          "pct_change": 20.1,
+          "prediction_flipped": true,
+          "row_id": 0
+        },
+        {
+          "features_changed": [
+            "Pregnancies"
+          ],
+          "delta": {
+            "Pregnancies": 3.0
+          },
+          "original_value": {
+            "Pregnancies": 4.0
+          },
+          "counterfactual_value": {
+            "Pregnancies": 7.0
+          },
+          "pct_change": 20.0,
+          "prediction_flipped": true,
+          "row_id": 1
+        },
+        {
+          "features_changed": [
+            "Glucose"
+          ],
+          "delta": {
+            "Glucose": 10.0
+          },
+          "original_value": {
+            "Glucose": 105.0
+          },
+          "counterfactual_value": {
+            "Glucose": 115.0
+          },
+          "pct_change": 5.2,
+          "prediction_flipped": true,
+          "row_id": 2
+        },
+        {
+          "features_changed": [
+            "Glucose"
+          ],
+          "delta": {
+            "Glucose": -20.0
+          },
+          "original_value": {
+            "Glucose": 162.0
+          },
+          "counterfactual_value": {
+            "Glucose": 142.0
+          },
+          "pct_change": 10.3,
+          "prediction_flipped": true,
+          "row_id": 3
+        },
+        {
+          "features_changed": [
+            "Glucose"
+          ],
+          "delta": {
+            "Glucose": -10.0
+          },
+          "original_value": {
+            "Glucose": 137.0
+          },
+          "counterfactual_value": {
+            "Glucose": 127.0
+          },
+          "pct_change": 5.2,
+          "prediction_flipped": true,
+          "row_id": 4
+        },
+        {
+          "features_changed": [
+            "Glucose"
+          ],
+          "delta": {
+            "Glucose": -97.0
+          },
+          "original_value": {
+            "Glucose": 165.0
+          },
+          "counterfactual_value": {
+            "Glucose": 68.0
+          },
+          "pct_change": 50.0,
+          "prediction_flipped": true,
+          "row_id": 5
+        },
+        {
+          "features_changed": [
+            "Glucose"
+          ],
+          "delta": {
+            "Glucose": -68.0
+          },
+          "original_value": {
+            "Glucose": 165.0
+          },
+          "counterfactual_value": {
+            "Glucose": 97.0
+          },
+          "pct_change": 35.1,
+          "prediction_flipped": true,
+          "row_id": 6
+        },
+        {
+          "features_changed": [
+            "Glucose"
+          ],
+          "delta": {
+            "Glucose": 39.0
+          },
+          "original_value": {
+            "Glucose": 131.0
+          },
+          "counterfactual_value": {
+            "Glucose": 170.0
+          },
+          "pct_change": 20.1,
+          "prediction_flipped": true,
+          "row_id": 7
+        },
+        {
+          "features_changed": [
+            "Glucose"
+          ],
+          "delta": {
+            "Glucose": 39.0
+          },
+          "original_value": {
+            "Glucose": 128.0
+          },
+          "counterfactual_value": {
+            "Glucose": 167.0
+          },
+          "pct_change": 20.1,
+          "prediction_flipped": true,
+          "row_id": 8
+        },
+        {
+          "features_changed": [
+            "Glucose"
+          ],
+          "delta": {
+            "Glucose": 10.0
+          },
+          "original_value": {
+            "Glucose": 149.0
+          },
+          "counterfactual_value": {
+            "Glucose": 159.0
+          },
+          "pct_change": 5.2,
+          "prediction_flipped": true,
+          "row_id": 9
+        }
+      ]
+    },
+    "report": {
+      "severity": "HIGH",
+      "executive_summary": "The Diabetes Risk Classifier exhibits a 56.4% failure rate for patients with Glucose in the (116.4, 155.2] range. Model misclassifications are heavily concentrated in borderline biometric zones where subtle shifts in Glucose, BMI, and Age lead to incorrect risk stratification.",
+      "root_cause": "Glucose drives the primary model failures, with BMI and Age acting as secondary features in complex interaction zones. Moderate Glucose values in the (116.4, 155.2] range pull predictions toward non-diabetic and miss true positives, whereas severe Glucose values and elevated BMI ranges push predictions toward diabetic outcomes and cause false positives.",
+      "failure_patterns": [
+        "Pattern 1: Glucose in (116.4, 155.2] with a failure rate of 56.4%",
+        "Pattern 2: BMI in (29.5, 35.2] with a failure rate of 45.5%",
+        "Pattern 3: Glucose in (77.6, 116.4] with a failure rate of 25.5%"
+      ],
+      "counterfactual_insight": "A median percentage change of 20.1% of the feature range was required to flip wrong predictions, indicating that the model maintains moderate robustness but struggles significantly with boundary thresholds.",
+      "recommendations": [
+        "Collect 150+ additional training samples for patients with Glucose in the (116.4, 155.2] range and BMI in the (29.5, 35.2] range to resolve boundary ambiguity.",
+        "Adjust decision thresholds for Glucose to account for the 56.4% failure rate observed in the moderate glycemic interval.",
+        "Incorporate interaction terms between Glucose and BMI to prevent misclassification of patients presenting with moderate metabolic profiles."
+      ],
+      "confidence": 0.85,
+      "agent": "reporter",
+      "version": "1.0",
+      "model_name": "Diabetes Risk Classifier",
+      "llm_model": "gemini-flash-lite-latest"
+    },
+    "timing": {
+      "agent1_s": 0.07,
+      "agent2_s": 0.29,
+      "agent3_s": 2.2
+    },
+    "total_s": 2.57,
+    "error": null
+  },
+  "demo-credit_default": {
+    "status": "complete",
+    "demo": true,
+    "model_name": "Credit Card Default Predictor",
+    "investigator": {
+      "agent": "investigator",
+      "version": "1.0",
+      "model": "Credit Card Default Predictor",
+      "total_failures": 1089,
+      "top_features": [
+        {
+          "feature": "PAY_0",
+          "mean_abs_shap": 0.0973
+        },
+        {
+          "feature": "PAY_2",
+          "mean_abs_shap": 0.0407
+        },
+        {
+          "feature": "PAY_3",
+          "mean_abs_shap": 0.0208
+        }
+      ],
+      "failure_patterns": [
+        {
+          "feature": "PAY_0",
+          "range": "(-2.01, 0.0]",
+          "failure_count": 664,
+          "failure_rate": 0.61
+        },
+        {
+          "feature": "PAY_0",
+          "range": "(0.0, 2.0]",
+          "failure_count": 395,
+          "failure_rate": 0.363
+        },
+        {
+          "feature": "PAY_0",
+          "range": "(2.0, 4.0]",
+          "failure_count": 23,
+          "failure_rate": 0.021
+        },
+        {
+          "feature": "PAY_0",
+          "range": "(4.0, 6.0]",
+          "failure_count": 5,
+          "failure_rate": 0.005
+        },
+        {
+          "feature": "PAY_2",
+          "range": "(-0.2, 1.6]",
+          "failure_count": 440,
+          "failure_rate": 0.404
+        }
+      ]
+    },
+    "counterfactual": {
+      "agent": "counterfactual",
+      "version": "1.1",
+      "method": "manual_perturbation",
+      "attempted": 10,
+      "found": 7,
+      "success_rate": 0.7,
+      "avg_features_to_flip": 1.0,
+      "median_pct_change": 20.0,
+      "brittleness": "moderate",
+      "examples": [
+        {
+          "features_changed": [
+            "PAY_0"
+          ],
+          "delta": {
+            "PAY_0": 2.0
+          },
+          "original_value": {
+            "PAY_0": 0.0
+          },
+          "counterfactual_value": {
+            "PAY_0": 2.0
+          },
+          "pct_change": 20.0,
+          "prediction_flipped": true,
+          "row_id": 0
+        },
+        {
+          "features_changed": [
+            "AGE"
+          ],
+          "delta": {
+            "AGE": 26.0
+          },
+          "original_value": {
+            "AGE": 40.0
+          },
+          "counterfactual_value": {
+            "AGE": 66.0
+          },
+          "pct_change": 51.0,
+          "prediction_flipped": true,
+          "row_id": 1
+        },
+        {
+          "features_changed": [
+            "PAY_AMT3"
+          ],
+          "delta": {
+            "PAY_AMT3": -1800.0
+          },
+          "original_value": {
+            "PAY_AMT3": 1800.0
+          },
+          "counterfactual_value": {
+            "PAY_AMT3": 0.0
+          },
+          "pct_change": 1.0,
+          "prediction_flipped": true,
+          "row_id": 2
+        },
+        {
+          "features_changed": [
+            "PAY_0"
+          ],
+          "delta": {
+            "PAY_0": 2.0
+          },
+          "original_value": {
+            "PAY_0": 0.0
+          },
+          "counterfactual_value": {
+            "PAY_0": 2.0
+          },
+          "pct_change": 20.0,
+          "prediction_flipped": true,
+          "row_id": 4
+        },
+        {
+          "features_changed": [
+            "PAY_AMT5"
+          ],
+          "delta": {
+            "PAY_AMT5": -3228.0
+          },
+          "original_value": {
+            "PAY_AMT5": 3228.0
+          },
+          "counterfactual_value": {
+            "PAY_AMT5": 0.0
+          },
+          "pct_change": 3.0,
+          "prediction_flipped": true,
+          "row_id": 6
+        },
+        {
+          "features_changed": [
+            "PAY_0"
+          ],
+          "delta": {
+            "PAY_0": 2.0
+          },
+          "original_value": {
+            "PAY_0": 0.0
+          },
+          "counterfactual_value": {
+            "PAY_0": 2.0
+          },
+          "pct_change": 20.0,
+          "prediction_flipped": true,
+          "row_id": 8
+        },
+        {
+          "features_changed": [
+            "PAY_AMT2"
+          ],
+          "delta": {
+            "PAY_AMT2": -1410.0
+          },
+          "original_value": {
+            "PAY_AMT2": 1410.0
+          },
+          "counterfactual_value": {
+            "PAY_AMT2": 0.0
+          },
+          "pct_change": 0.5,
+          "prediction_flipped": true,
+          "row_id": 9
+        }
+      ]
+    },
+    "report": {
+      "severity": "HIGH",
+      "executive_summary": "The Credit Card Default Predictor exhibits a 61.0% failure rate when PAY_0 is between -2.01 and 0.0, driven by the model underestimating moderate or delayed risk repayment states. Remediation requires recalibrating decision thresholds for repayment features to better capture subtle default signals.",
+      "root_cause": "PAY_0 serves as the primary driver of errors, interacting with secondary features PAY_2 and PAY_3 to misclassify borderline credit behavior. Favorable or moderate values in PAY_0 (such as ranges between -2.01 and 0.0) pull predictions toward non-default and generate false negatives, while severe values or opposing counterfactual shifts in PAY_0 and AGE push predictions toward default and trigger false positives.",
+      "failure_patterns": [
+        "PAY_0 in (-2.01, 0.0]: 664 failures (61.0%)",
+        "PAY_0 in (0.0, 2.0]: 395 failures (36.3%)",
+        "PAY_2 in (-0.2, 1.6]: 440 failures (40.4%)",
+        "PAY_0 in (2.0, 4.0]: 23 failures (2.1%)",
+        "PAY_0 in (4.0, 6.0]: 5 failures (0.5%)"
+      ],
+      "counterfactual_insight": "A median_pct_change of 20.0% of the feature's range was required to flip wrong predictions, indicating moderate model brittleness where targeted adjustments to PAY_0 and AGE can correct classification errors.",
+      "recommendations": [
+        "Collect 400+ additional samples for accounts where PAY_0 is between -2.01 and 0.0 \u2014 current failure rate is 61.0%.",
+        "Adjust decision thresholds for PAY_2 values between -0.2 and 1.6 to reduce the 40.4% false negative rate.",
+        "Incorporate interaction terms between PAY_0, PAY_2, and PAY_3 to better capture transitional repayment risks."
+      ],
+      "confidence": 0.85,
+      "agent": "reporter",
+      "version": "1.0",
+      "model_name": "Credit Card Default Predictor",
+      "llm_model": "gemini-flash-lite-latest"
+    },
+    "timing": {
+      "agent1_s": 1.32,
+      "agent2_s": 0.31,
+      "agent3_s": 2.38
+    },
+    "total_s": 4.0,
     "error": null
   }
 }

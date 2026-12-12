@@ -33,6 +33,8 @@
   "found": 6,
   "success_rate": 0.6,
   "avg_features_to_flip": 1.0,
+  "median_pct_change": 14.2,
+  "brittleness": "moderate",
   "examples": [
     {
       "features_changed": ["MonthlyCharges"],
@@ -46,6 +48,8 @@
   ]
 }
 ```
+
+*Note: `avg_features_to_flip` is always `1.0` (single-feature search) and kept only for compatibility; use `median_pct_change` and `brittleness` instead.*
 
 ## Agent 3 → Frontend/PDF: ReportOutput → Real example
 

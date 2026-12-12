@@ -73,7 +73,7 @@
   <tr>
     <td><div class="stat-num">{{ total_failures }}</div><div class="stat-label">Mispredictions analysed</div></td>
     <td><div class="stat-num">{{ cf_found }}/{{ cf_attempted }}</div><div class="stat-label">Counterfactuals found</div></td>
-    <td><div class="stat-num">{{ avg_features_to_flip }}</div><div class="stat-label">Avg features to flip</div></td>
+    <td><div class="stat-num">{% if median_pct_change is not none %}{{ median_pct_change }}%{% else %}n/a{% endif %}</div><div class="stat-label">Median change to flip (% of range)</div></td>
     <td><div class="stat-num">{% if confidence_pct is not none %}{{ confidence_pct }}%{% else %}n/a{% endif %}</div><div class="stat-label">Report confidence</div></td>
   </tr>
 </table>

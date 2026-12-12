@@ -1,11 +1,13 @@
 {
   "agent": "counterfactual",
-  "version": "1.0",
+  "version": "1.1",
   "method": "manual_perturbation",
   "attempted": 10,
   "found": 8,
   "success_rate": 0.8,
   "avg_features_to_flip": 1.0,
+  "median_pct_change": 35.0,
+  "brittleness": "robust",
   "examples": [
     {
       "features_changed": [
@@ -26,16 +28,16 @@
     },
     {
       "features_changed": [
-        "V14"
+        "V4"
       ],
       "delta": {
-        "V14": 3.5305
+        "V4": -1.9274
       },
       "original_value": {
-        "V14": -3.8381
+        "V4": 4.0025
       },
       "counterfactual_value": {
-        "V14": -0.3076
+        "V4": 2.0751
       },
       "pct_change": 35.0,
       "prediction_flipped": true,

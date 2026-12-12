@@ -244,7 +244,10 @@ function CounterfactualResults({ data }) {
       </div>
     )
   }
-  const brittle = data.avg_features_to_flip <= 1.5
+  const median = data.median_pct_change
+  const brittleness = data.brittleness || 'unknown'
+  const brittle = brittleness === 'brittle'
+  const badgeText = { brittle: '⚠️ Brittle', moderate: 'Moderately robust', robust: '✓ Robust', unknown: 'Robustness unknown' }[brittleness]
   return (
     <div style={styles.card}>
       <h3 style={styles.cardTitle}>🔄 Agent 2 — Counterfactual analysis</h3>
@@ -253,8 +256,8 @@ function CounterfactualResults({ data }) {
           <div style={styles.statLabel}>CFs found</div></div>
         <div style={styles.stat}><div style={styles.statNum}>{(data.success_rate * 100).toFixed(0)}%</div>
           <div style={styles.statLabel}>Success rate</div></div>
-        <div style={styles.stat}><div style={styles.statNum}>{data.avg_features_to_flip}</div>
-          <div style={styles.statLabel}>Avg features to flip</div></div>
+        <div style={styles.stat}><div style={styles.statNum}>{median != null ? `${median}%` : 'n/a'}</div>
+          <div style={styles.statLabel}>Median change to flip</div></div>
       </div>
 
       <span style={{
@@ -262,7 +265,7 @@ function CounterfactualResults({ data }) {
         background: brittle ? '#FEF3C7' : '#DCFCE7',
         color: brittle ? '#92400E' : '#166534',
       }}>
-        {brittle ? '⚠️ Model is brittle' : '✓ Moderately robust'} — avg {data.avg_features_to_flip} feature change(s) to flip
+        {badgeText}{median != null ? ` — a median change of ${median}% of a feature's range flips a wrong prediction` : ''}
       </span>
 
       <h4 style={styles.subTitle}>What would have fixed these predictions?</h4>
@@ -273,7 +276,7 @@ function CounterfactualResults({ data }) {
           <div key={i} style={styles.cfBox}>
             <span style={styles.cfFeat}>{feat}</span>{' '}
             {delta > 0 ? 'increased' : 'decreased'} by <strong>{Math.abs(delta).toFixed(2)}</strong>
-            {' '}({ex.pct_change}% change, {ex.original_value?.[feat]?.toFixed(2)} → {ex.counterfactual_value?.[feat]?.toFixed(2)})
+            {' '}({ex.pct_change}% of range, {ex.original_value?.[feat]?.toFixed(2)} → {ex.counterfactual_value?.[feat]?.toFixed(2)})
           </div>
         )
       })}

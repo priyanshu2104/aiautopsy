@@ -1,0 +1,333 @@
+{
+  "total": 20,
+  "full_matches": 13,
+  "partial_matches": 2,
+  "precision": 0.65,
+  "partial_precision": 0.7,
+  "avg_correctness": 6.3,
+  "avg_specificity": 8.3,
+  "avg_actionability": 8.2,
+  "errors": [],
+  "detailed": [
+    {
+      "case_id": "fraud_00",
+      "model": "fraud",
+      "match_score": 0.0,
+      "match_label": "NO_MATCH",
+      "judge": {
+        "correctness": 3,
+        "specificity": 7,
+        "actionability": 7,
+        "overall": 5.7
+      },
+      "human_root_cause": "V14 value of 1.5711 pushed the prediction toward non-fraud (0), overriding elevated V4 of 3.9878 and causing a missed fraud in the (-0.446, 1.571] range.",
+      "ai_root_cause": "Moderate to positive V14 values in the range (-0.446, 1.571] and protective secondary features like V4 and V17 pull predictions toward the non-fraud class 0 and cause false negatives, whereas extreme negative V14 values and opposing counterfactual shifts push toward class 1 and cause false positives. Adjusting these primary and secondary feature thresholds is necessary to correct the decision boundaries.",
+      "ai_severity": "HIGH",
+      "ai_confidence": 0.85
+    },
+    {
+      "case_id": "fraud_01",
+      "model": "fraud",
+      "match_score": 1.0,
+      "match_label": "MATCH",
+      "judge": {
+        "correctness": 9,
+        "specificity": 8,
+        "actionability": 9,
+        "overall": 9
+      },
+      "human_root_cause": "V14 value of 0.1413 and V17 of -0.8282 pushed toward non-fraud (0), outweighing high V4 of 2.8821 and causing a false negative.",
+      "ai_root_cause": "The primary exact feature V14, supported by V4 and V17, causes misclassifications because moderate intervals like V14 in (-0.446, 1.571] pull predictions toward safe non-fraud and miss true positives, whereas severe intervals like V14 in (-2.464, -0.446] push toward fraud and cause false positives that get overridden. Counterfactual shifts requiring adjustments in these exact features indicate that decision thresholds are improperly calibrated.",
+      "ai_severity": "HIGH",
+      "ai_confidence": 0.85
+    },
+    {
+      "case_id": "fraud_02",
+      "model": "fraud",
+      "match_score": 1.0,
+      "match_label": "MATCH",
+      "judge": {
+        "correctness": 2,
+        "specificity": 6,
+        "actionability": 4,
+        "overall": 4
+      },
+      "human_root_cause": "V14 value of -3.8381 combined with high V4 of 4.0025 and V17 of 2.2738 pushed the model to falsely predict fraud (1) on a legitimate transaction.",
+      "ai_root_cause": "The primary feature V14, alongside secondary features V4 and V17, causes misclassifications because moderate and neutral V14 values in (-0.446, 1.571] pull predictions toward legitimate transactions and miss true fraud cases, while severely negative V14 ranges (e.g., (-4.481, -2.464]) and elevated V4 values in (3.092, 4.194] trigger false positives or cause the model to misinterpret risk thresholds. Shifting these values via counterfactual adjustments successfully flips predictions.",
+      "ai_severity": "HIGH",
+      "ai_confidence": 0.85
+    },
+    {
+      "case_id": "fraud_03",
+      "model": "fraud",
+      "match_score": 0.0,
+      "match_label": "NO_MATCH",
+      "judge": {
+        "correctness": 2,
+        "specificity": 8,
+        "actionability": 7,
+        "overall": 6
+      },
+      "human_root_cause": "High V4 of 4.1735 and negative V14 of -2.9542 pushed toward fraud, but borderline interactions kept the score below threshold and missed the fraud.",
+      "ai_root_cause": "Moderate V14 values in the (-0.446, 1.571] range pull predictions toward legitimate transactions by masking underlying fraud patterns and causing false negatives, while severe negative V14 values and elevated V4 levels between (3.092, 4.194] trigger false positives that get misclassified. Shifting these primary indicators by counterfactual margins resolves the classification errors.",
+      "ai_severity": "HIGH",
+      "ai_confidence": 0.85
+    },
+    {
+      "case_id": "fraud_04",
+      "model": "fraud",
+      "match_score": 1.0,
+      "match_label": "MATCH",
+      "judge": {
+        "correctness": 8,
+        "specificity": 9,
+        "actionability": 7,
+        "overall": 8
+      },
+      "human_root_cause": "Mildly negative V14 of -0.1421 in the (-0.446, 1.571] failure cluster pushed toward non-fraud (0), outweighing V4 of 2.6203 on a fraud case.",
+      "ai_root_cause": "Moderate V14 values in the range (-0.446, 1.571] and protective secondary features pull predictions toward safe non-fraud classes resulting in false negatives, while severe V14 values below -2.464 and opposing counterfactual shifts push toward fraud and cause false positives. The model relies heavily on V14, V4, and V17, failing to correctly weigh intermediate anomaly signals.",
+      "ai_severity": "HIGH",
+      "ai_confidence": 0.85
+    },
+    {
+      "case_id": "fraud_05",
+      "model": "fraud",
+      "match_score": 1.0,
+      "match_label": "MATCH",
+      "judge": {
+        "correctness": 8,
+        "specificity": 9,
+        "actionability": 9,
+        "overall": 8.6
+      },
+      "human_root_cause": "V14 of -0.4985 and V17 of 0.5648 both pushed toward non-fraud (0) in the borderline negative V14 range, causing the model to miss the fraud.",
+      "ai_root_cause": "The primary exact feature V14 drives misclassifications alongside V4 and V17, where moderate to high V14 values in (-0.446, 1.571] pull predictions toward legitimate transactions and miss true fraud (false negatives), while severe negative V14 values or opposing counterfactual shifts get overridden by secondary indicators and cause false positives. Adjusting these decision thresholds will correct the dual failure modes.",
+      "ai_severity": "HIGH",
+      "ai_confidence": 0.85
+    },
+    {
+      "case_id": "churn_00",
+      "model": "churn",
+      "match_score": 1.0,
+      "match_label": "MATCH",
+      "judge": {
+        "correctness": 8,
+        "specificity": 8,
+        "actionability": 9,
+        "overall": 8
+      },
+      "human_root_cause": "Month-to-month Contract of 0.0 combined with short tenure of 7.0 months and missing OnlineSecurity of 0.0 caused the model to falsely predict churn.",
+      "ai_root_cause": "Contract serves as the primary driver of failure alongside tenure and OnlineSecurity, capturing 83.5% of errors in the (-0.002, 0.4] interval where favorable monthly charges and moderate tenure pull predictions toward class 0 and miss true churners. Conversely, severe contractual terms and higher MonthlyCharges push predictions toward class 1 and cause false positives that require counterfactual adjustments.",
+      "ai_severity": "HIGH",
+      "ai_confidence": 0.85
+    },
+    {
+      "case_id": "churn_01",
+      "model": "churn",
+      "match_score": 0.5,
+      "match_label": "PARTIAL",
+      "judge": {
+        "correctness": 7,
+        "specificity": 8,
+        "actionability": 9,
+        "overall": 8
+      },
+      "human_root_cause": "Having OnlineSecurity of 1.0 and low MonthlyCharges of 20.65 pulled prediction to no-churn, overriding the churn signal from month-to-month Contract of 0.0.",
+      "ai_root_cause": "Contract is the primary driver of failure, followed by tenure and OnlineSecurity. Favorable intermediate values in tenure and robust OnlineSecurity selections pull predictions toward non-churn and create false negatives, while severe values in Contract and elevated MonthlyCharges push toward churn and cause false positives.",
+      "ai_severity": "HIGH",
+      "ai_confidence": 0.85
+    },
+    {
+      "case_id": "churn_02",
+      "model": "churn",
+      "match_score": 0.0,
+      "match_label": "NO_MATCH",
+      "judge": {
+        "correctness": 3,
+        "specificity": 8,
+        "actionability": 7,
+        "overall": 6
+      },
+      "human_root_cause": "Long tenure of 60.0 months outweighed month-to-month Contract of 0.0 and high MonthlyCharges of 105.9, causing a missed churn prediction.",
+      "ai_root_cause": "The primary feature Contract along with tenure and OnlineSecurity drives the failures due to the model misinterpreting specific range subsets. Specifically, moderate Contract values and longer tenure intervals pull predictions toward class 0 and generate false negatives, whereas low tenure and extreme charges push predictions toward class 1 and cause false positives.",
+      "ai_severity": "HIGH",
+      "ai_confidence": 0.85
+    },
+    {
+      "case_id": "churn_03",
+      "model": "churn",
+      "match_score": 0.5,
+      "match_label": "PARTIAL",
+      "judge": {
+        "correctness": 3,
+        "specificity": 8,
+        "actionability": 7,
+        "overall": 6
+      },
+      "human_root_cause": "Moderate tenure of 30.0 months and lower MonthlyCharges of 51.2 pulled prediction toward no-churn (0), overriding month-to-month Contract of 0.0.",
+      "ai_root_cause": "The primary failure driver is Contract, alongside tenure (#2) and OnlineSecurity (#3). Lower Contract value ranges (-0.002, 0.4] combined with lower tenure values suppress churn predictions to cause false negatives, while counterfactual shifts in MonthlyCharges (\u00b110.0%) and tenure adjustments push borderline cases over decision thresholds into false positives.",
+      "ai_severity": "HIGH",
+      "ai_confidence": 0.85
+    },
+    {
+      "case_id": "churn_04",
+      "model": "churn",
+      "match_score": 1.0,
+      "match_label": "MATCH",
+      "judge": {
+        "correctness": 10,
+        "specificity": 10,
+        "actionability": 10,
+        "overall": 10
+      },
+      "human_root_cause": "Month-to-month Contract of 0.0, short tenure of 3.0 months, and missing OnlineSecurity of 0.0 signaled churn, yet the model failed to predict churn.",
+      "ai_root_cause": "The primary driver of model failures is Contract, alongside key contributions from tenure and OnlineSecurity. Low Contract values in the range (-0.002, 0.4] fail to properly register churn risks, while short tenure intervals like (0.932, 14.6] cause false negatives that pull predictions toward non-churn, whereas counterfactual adjustments in MonthlyCharges and tenure easily push predictions to flip.",
+      "ai_severity": "HIGH",
+      "ai_confidence": 0.85
+    },
+    {
+      "case_id": "churn_05",
+      "model": "churn",
+      "match_score": 0.0,
+      "match_label": "NO_MATCH",
+      "judge": {
+        "correctness": 3,
+        "specificity": 8,
+        "actionability": 7,
+        "overall": 6
+      },
+      "human_root_cause": "Contract of 1.0, OnlineSecurity of 2.0, and tenure of 48.0 months pushed strongly toward retention (0), masking high MonthlyCharges of 103.25 on a churner.",
+      "ai_root_cause": "The primary driver of model failures is Contract, alongside secondary key features tenure and OnlineSecurity. Low or short-term Contract values combined with low tenure cause the model to miss churn signals (false negatives), whereas moderate shifts in MonthlyCharges and tenure counterfactually flip predictions into false positives.",
+      "ai_severity": "HIGH",
+      "ai_confidence": 0.85
+    },
+    {
+      "case_id": "churn_06",
+      "model": "churn",
+      "match_score": 1.0,
+      "match_label": "MATCH",
+      "judge": {
+        "correctness": 9,
+        "specificity": 9,
+        "actionability": 9,
+        "overall": 9
+      },
+      "human_root_cause": "Month-to-month Contract of 0.0 signaled churn risk, but longer tenure of 38.0 months pulled the prediction toward no-churn (0) and missed the churn.",
+      "ai_root_cause": "Contract is the primary driver of prediction failures, alongside secondary key features tenure and OnlineSecurity. Low Contract values in the (-0.002, 0.4] range coupled with protective high tenure values push churned cases toward class 0 (false negatives), whereas moderate tenure combined with small shifts in MonthlyCharges falsely trigger class 1 churn predictions (false positives).",
+      "ai_severity": "HIGH",
+      "ai_confidence": 0.85
+    },
+    {
+      "case_id": "loan_00",
+      "model": "loan",
+      "match_score": 0.0,
+      "match_label": "NO_MATCH",
+      "judge": {
+        "correctness": 6,
+        "specificity": 8,
+        "actionability": 9,
+        "overall": 8
+      },
+      "human_root_cause": "High-risk loan_grade of 3.0 strongly pushed the model to predict default (1), overriding moderate loan_percent_income of 0.23 on a borrower who repaid.",
+      "ai_root_cause": "The model heavily misclassifies instances based on loan_grade, compounded by secondary features loan_percent_income and person_home_ownership. Favorable loan_grade and person_home_ownership values pull predictions toward safe non-default classes and miss true risk cases resulting in false negatives, while severe loan_grade intervals and higher loan_percent_income push toward default and cause false positives.",
+      "ai_severity": "HIGH",
+      "ai_confidence": 0.85
+    },
+    {
+      "case_id": "loan_01",
+      "model": "loan",
+      "match_score": 1.0,
+      "match_label": "MATCH",
+      "judge": {
+        "correctness": 7,
+        "specificity": 8,
+        "actionability": 9,
+        "overall": 8
+      },
+      "human_root_cause": "Favorable loan_grade of 1.0 and low loan_percent_income of 0.03 pushed strongly toward safe (0), outweighing person_home_ownership of 3.0 and missing a default.",
+      "ai_root_cause": "The primary feature loan_grade, alongside secondary features loan_percent_income and person_home_ownership, misleads the model due to conflicting linear assumptions. Favorable loan_grade ranges like (-0.005, 1.0] and protective shifts pull predictions toward safe non-default classes and cause false negatives, while severe grades and opposing counterfactual shifts push toward default and cause false positives.",
+      "ai_severity": "HIGH",
+      "ai_confidence": 0.85
+    },
+    {
+      "case_id": "loan_02",
+      "model": "loan",
+      "match_score": 1.0,
+      "match_label": "MATCH",
+      "judge": {
+        "correctness": 9,
+        "specificity": 10,
+        "actionability": 10,
+        "overall": 9.6
+      },
+      "human_root_cause": "Favorable loan_grade of 1.0 and person_home_ownership of 0.0 pushed toward safe (0), causing the model to miss an actual loan default.",
+      "ai_root_cause": "The primary root cause is the loan_grade feature, supported by loan_percent_income and person_home_ownership, which misclassifies risk profiles based on conflicting linear assumptions. Favorable or moderate loan_grade values (such as (-0.005, 1.0]) pull predictions toward safe classes and cause false negatives when protective secondary attributes are absent, whereas severe risk grades or opposing counterfactual shifts push predictions toward default and trigger false positives.",
+      "ai_severity": "HIGH",
+      "ai_confidence": 0.85
+    },
+    {
+      "case_id": "loan_03",
+      "model": "loan",
+      "match_score": 1.0,
+      "match_label": "MATCH",
+      "judge": {
+        "correctness": 10,
+        "specificity": 10,
+        "actionability": 10,
+        "overall": 10
+      },
+      "human_root_cause": "Favorable loan_grade of 1.0, low loan_percent_income of 0.09, and person_home_ownership of 0.0 all pushed toward safe (0), missing a default.",
+      "ai_root_cause": "The primary feature loan_grade, combined with secondary features loan_percent_income and person_home_ownership, drives classification errors due to threshold sensitivities. Favorable or moderate loan_grade values ranging between (-0.005, 1.0] pull predictions toward safe non-default classes and miss true risk profiles, while severe loan_grade values or opposing counterfactual shifts push predictions toward default and cause false positives.",
+      "ai_severity": "HIGH",
+      "ai_confidence": 0.85
+    },
+    {
+      "case_id": "loan_04",
+      "model": "loan",
+      "match_score": 1.0,
+      "match_label": "MATCH",
+      "judge": {
+        "correctness": 3,
+        "specificity": 8,
+        "actionability": 8,
+        "overall": 6
+      },
+      "human_root_cause": "High-risk loan_grade of 4.0 strongly pushed the model toward predicting default (1), misclassifying a borrower who did not default.",
+      "ai_root_cause": "Mispredictions are primarily driven by loan_grade when combined with secondary features loan_percent_income and person_home_ownership. Favorable or moderate loan_grade values in the (-0.005, 1.0] range pull predictions toward safe non-default classes and miss true risk cases resulting in false negatives, while more severe grade values or shifts in person_income push predictions toward default and trigger false positives.",
+      "ai_severity": "HIGH",
+      "ai_confidence": 0.85
+    },
+    {
+      "case_id": "loan_05",
+      "model": "loan",
+      "match_score": 1.0,
+      "match_label": "MATCH",
+      "judge": {
+        "correctness": 9,
+        "specificity": 9,
+        "actionability": 9,
+        "overall": 9
+      },
+      "human_root_cause": "Favorable loan_grade of 1.0, low loan_percent_income of 0.10, and person_home_ownership of 0.0 pushed prediction to safe (0) on a defaulting loan.",
+      "ai_root_cause": "The primary feature loan_grade drives failures alongside loan_percent_income and person_home_ownership. Favorable or moderate loan_grade values (-0.005 to 1.0) pull predictions toward safe classifications and miss defaults, while severe loan_grade values or opposing counterfactual shifts push toward risk classifications and cause false positives.",
+      "ai_severity": "HIGH",
+      "ai_confidence": 0.85
+    },
+    {
+      "case_id": "loan_06",
+      "model": "loan",
+      "match_score": 1.0,
+      "match_label": "MATCH",
+      "judge": {
+        "correctness": 8,
+        "specificity": 8,
+        "actionability": 9,
+        "overall": 8
+      },
+      "human_root_cause": "Moderate loan_grade of 2.0 and loan_percent_income of 0.16 pulled the prediction toward safe (0), causing the model to miss an actual default.",
+      "ai_root_cause": "The primary failure driver is loan_grade, operating alongside loan_percent_income and person_home_ownership as secondary features. Favorable or moderate loan_grade values and protective person_home_ownership configurations pull predictions toward safe non-default classes and result in false negatives, while severe loan_grade values or opposing counterfactual shifts push predictions toward default and trigger false positives.",
+      "ai_severity": "HIGH",
+      "ai_confidence": 0.85
+    }
+  ]
+}

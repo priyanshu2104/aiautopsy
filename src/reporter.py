@@ -61,7 +61,10 @@ RULES YOU MUST FOLLOW:
    - Never mislabel small numeric intervals (e.g. (-0.005, 1.0]) as "high",
      and avoid vague phrases like "incorrect confidence levels" or "latent
      representations".
-6. counterfactual_insight must reference the avg_features_to_flip number.
+6. counterfactual_insight must reference median_pct_change: the median size of the
+   change (as a % of a feature's observed range) that flipped a wrong prediction.
+   About 10% or less means the model is brittle; a large value means it is robust.
+   If median_pct_change is n/a, say that no counterfactual was found.
 7. Set confidence between 0.75-0.95 for clear consistent evidence, or 0.4-0.65
    for mixed signals. Never leave confidence at 0.0 when evidence is present.
 8. Return ONLY valid JSON — no markdown, no backticks, no explanation.
@@ -76,7 +79,7 @@ OUTPUT SCHEMA:
     "Pattern 1: feature + range + failure rate",
     "Pattern 2: ..."
   ],
-  "counterfactual_insight": "1 sentence referencing avg_features_to_flip.",
+  "counterfactual_insight": "1 sentence referencing median_pct_change.",
   "recommendations": [
     "Specific actionable recommendation 1",
     "Specific actionable recommendation 2",
@@ -185,11 +188,13 @@ class ReportWriterPipeline:
                 if any(
                     code in msg
                     for code in (
+                        "502",
                         "503",
                         "504",
                         "429",
                         "404",
                         "400",
+                        "Bad Gateway",
                         "UNAVAILABLE",
                         "DEADLINE_EXCEEDED",
                         "INVALID_ARGUMENT",
@@ -232,7 +237,13 @@ class ReportWriterPipeline:
         cf_text = "\n".join(
             f"  - {cf_to_sentence(ex)}" for ex in cf_examples
         ) or "  No counterfactuals found."
-        avg_flip = cf.get("avg_features_to_flip", "N/A")
+        median = cf.get("median_pct_change")
+        median_text = (
+            f"{median}% of the feature's range"
+            if median is not None
+            else "n/a (no counterfactual found)"
+        )
+        brittleness = cf.get("brittleness", "unknown")
 
         return f"""Analyse this ML model failure data and produce a JSON report.
 
@@ -248,7 +259,7 @@ FAILURE PATTERNS (feature ranges with highest failure rates):
 COUNTERFACTUAL EVIDENCE (minimum changes that flip predictions):
 {cf_text}
 
-AVG FEATURES TO FLIP PREDICTION: {avg_flip}
+MEDIAN CHANGE NEEDED TO FLIP A WRONG PREDICTION: {median_text} (assessed as: {brittleness})
 CF SUCCESS RATE: {cf.get('success_rate', 0) * 100:.0f}%
 
 Return ONLY the JSON object. No markdown. No explanation."""

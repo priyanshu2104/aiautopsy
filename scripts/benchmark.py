@@ -1,103 +1,141 @@
 """
-Benchmark script — measures timing of each agent across all 3 models.
-Run from project root: python3 scripts/benchmark.py
+Benchmarks every model in src/registry.py.
 
-Produces a timing table you can paste into your README.
+    python3 scripts/benchmark.py          # Agents 1 + 2 only (no API calls)
+    python3 scripts/benchmark.py --full   # also times Agent 3 (calls Gemini ~8 times)
+
+Writes output/benchmark_results.json and output/benchmark_table.md
+(paste the table into the README). Models whose files are missing are skipped.
 """
-import sys, os
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
-
+import logging
+import os
+import sys
 import time
 import json
-from src.investigator import InvestigatorPipeline
+
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+
+logging.basicConfig(level=logging.WARNING)
+
+from src import registry
 from src.counterfactual import CounterfactualPipeline
+from src.investigator import InvestigatorPipeline
 
-MODELS = [
-    (
-        "Credit Card Fraud Detector",
-        "models/fraud_rf.pkl",
-        "data/mispredictions/fraud_wrong.csv",
-        {
-            "top_features": [
-                {"feature": "V14", "mean_abs_shap": 0.0638},
-                {"feature": "V4",  "mean_abs_shap": 0.0366},
-                {"feature": "V17", "mean_abs_shap": 0.0278},
-            ]
-        },
-    ),
-    (
-        "Telco Churn Predictor",
-        "models/churn_rf.pkl",
-        "data/mispredictions/churn_wrong.csv",
-        {
-            "top_features": [
-                {"feature": "Contract",       "mean_abs_shap": 0.0816},
-                {"feature": "tenure",         "mean_abs_shap": 0.0687},
-                {"feature": "OnlineSecurity", "mean_abs_shap": 0.0483},
-            ]
-        },
-    ),
-    (
-        "Credit Risk Loan Classifier",
-        "models/loan_rf.pkl",
-        "data/mispredictions/loan_wrong.csv",
-        {
-            "top_features": [
-                {"feature": "loan_grade",           "mean_abs_shap": 0.0790},
-                {"feature": "loan_percent_income",  "mean_abs_shap": 0.0727},
-                {"feature": "person_home_ownership","mean_abs_shap": 0.0580},
-            ]
-        },
-    ),
+FULL = "--full" in sys.argv
+os.makedirs("output", exist_ok=True)
+
+available = [
+    m
+    for m in registry.MODELS
+    if os.path.exists(registry.model_path(m["key"]))
+    and os.path.exists(registry.csv_path(m["key"]))
 ]
+missing = [m["key"] for m in registry.MODELS if m not in available]
+if missing:
+    print(f"Skipping (files not found): {', '.join(missing)}")
+if not available:
+    sys.exit("No models found. Train them first.")
 
-inv_pipeline = InvestigatorPipeline()
-cf_pipeline  = CounterfactualPipeline()
+inv_pipe, cf_pipe = InvestigatorPipeline(), CounterfactualPipeline()
+reporter = None
+if FULL:
+    from src.reporter import ReportWriterPipeline
 
-print(f"\n{'Model':<35} {'Agent1':>8} {'Agent2':>8} {'Total':>8} {'Failures':>10} {'CF%':>6}")
-print("-" * 80)
+    reporter = ReportWriterPipeline()
 
-results = []
-for name, model_path, csv_path, inv_output in MODELS:
+# Untimed warm-up: the first SHAP call pays one-off import/JIT costs that
+# would otherwise be blamed on whichever model happens to run first.
+w = available[0]
+inv_pipe.run(
+    registry.model_path(w["key"]), registry.csv_path(w["key"]), model_name=w["name"]
+)
 
-    # Time Agent 1
-    t0  = time.time()
-    inv = inv_pipeline.run(model_path, csv_path, model_name=name)
-    t1  = time.time()
-    agent1_time = t1 - t0
+rows = []
+for m in available:
+    key, mp, cp = m["key"], registry.model_path(m["key"]), registry.csv_path(m["key"])
 
-    # Time Agent 2
     t0 = time.time()
-    cf = cf_pipeline.run(model_path, csv_path,
-                         investigator_output=inv, top_n=10)
-    t1 = time.time()
-    agent2_time = t1 - t0
+    inv = inv_pipe.run(mp, cp, model_name=m["name"])
+    a1 = time.time() - t0
 
-    total_time  = agent1_time + agent2_time
-    cf_pct      = cf.get("success_rate", 0) * 100
-    failures    = inv.get("total_failures", 0)
+    t0 = time.time()
+    cf = cf_pipe.run(mp, cp, investigator_output=inv, top_n=10)
+    a2 = time.time() - t0
 
-    print(f"{name:<35} {agent1_time:>7.1f}s {agent2_time:>7.1f}s "
-          f"{total_time:>7.1f}s {failures:>10} {cf_pct:>5.0f}%")
+    a3 = None
+    if FULL:
+        t0 = time.time()
+        reporter.run(inv, cf, m["name"])
+        a3 = time.time() - t0
+        time.sleep(5)  # Gemini free tier: 15 requests/minute
 
-    results.append({
-        "model": name,
-        "agent1_time_s": round(agent1_time, 2),
-        "agent2_time_s": round(agent2_time, 2),
-        "total_time_s":  round(total_time, 2),
-        "total_failures": failures,
-        "cf_success_rate": round(cf_pct, 1),
-    })
+    rows.append(
+        {
+            "key": key,
+            "model": m["name"],
+            "split": m["split"],
+            "model_mb": round(os.path.getsize(mp) / 1e6, 1),
+            "failures": inv.get("total_failures", 0),
+            "agent1_s": round(a1, 2),
+            "agent2_s": round(a2, 2),
+            "agent3_s": round(a3, 2) if a3 is not None else None,
+            "total_s": round(a1 + a2 + (a3 or 0), 2),
+            "cf_found": cf.get("found", 0),
+            "cf_attempted": cf.get("attempted", 0),
+            "cf_success_pct": round(cf.get("success_rate", 0) * 100),
+            "median_pct_change": cf.get("median_pct_change"),
+        }
+    )
 
-# Save for README
+# console table
+head = (
+    f"{'Model':<36}{'MB':>6}{'Fail':>7}{'A1':>7}{'A2':>7}"
+    + (f"{'A3':>7}" if FULL else "")
+    + f"{'CF%':>6}{'Med%':>7}"
+)
+print("\n" + head + "\n" + "-" * len(head))
+for r in rows:
+    med = "-" if r["median_pct_change"] is None else f"{r['median_pct_change']}"
+    print(
+        f"{r['model']:<36}{r['model_mb']:>6}{r['failures']:>7}{r['agent1_s']:>6}s{r['agent2_s']:>6}s"
+        + (f"{r['agent3_s']:>6}s" if FULL else "")
+        + f"{r['cf_success_pct']:>5}%{med:>7}"
+    )
+
+# markdown table for the README
+cols = [
+    "Model",
+    "Split",
+    "Model size",
+    "Failures analysed",
+    "Agent 1 (SHAP)",
+    "Agent 2 (counterfactuals)",
+]
+if FULL:
+    cols.append("Agent 3 (Gemini)")
+cols += ["Counterfactuals found", "Median change to flip"]
+md = ["| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
+for r in rows:
+    cells = [
+        r["model"],
+        r["split"],
+        f"{r['model_mb']} MB",
+        str(r["failures"]),
+        f"{r['agent1_s']}s",
+        f"{r['agent2_s']}s",
+    ]
+    if FULL:
+        cells.append(f"{r['agent3_s']}s")
+    med = (
+        "n/a"
+        if r["median_pct_change"] is None
+        else f"{r['median_pct_change']}% of range"
+    )
+    cells += [f"{r['cf_found']}/{r['cf_attempted']} ({r['cf_success_pct']}%)", med]
+    md.append("| " + " | ".join(cells) + " |")
+
 with open("output/benchmark_results.json", "w") as f:
-    json.dump(results, f, indent=2)
-
-print(f"\n✅ Benchmark complete — saved to output/benchmark_results.json")
-print("\nPaste this into your README eval table:")
-print("\n| Model | Failures | Agent 1 | Agent 2 | Total | CF Success |")
-print("|---|---|---|---|---|---|")
-for r in results:
-    print(f"| {r['model']} | {r['total_failures']} | "
-          f"{r['agent1_time_s']}s | {r['agent2_time_s']}s | "
-          f"{r['total_time_s']}s | {r['cf_success_rate']}% |")
+    json.dump(rows, f, indent=2)
+with open("output/benchmark_table.md", "w") as f:
+    f.write("\n".join(md) + "\n")
+print("\nSaved output/benchmark_results.json and output/benchmark_table.md")
