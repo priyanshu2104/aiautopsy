@@ -1,6 +1,6 @@
 # 🔬 AI Autopsy
 
-![CI](https://github.com/priyanshu2104/aiautopsy/actions/workflows/ci.yml/badge.svg)
+[![CI](https://github.com/priyanshu2104/aiautopsy/actions/workflows/ci.yml/badge.svg)](https://github.com/priyanshu2104/aiautopsy/actions/workflows/ci.yml)
 
 **Three AI agents that investigate *why* a machine-learning model got its predictions wrong — and write the report.**
 
@@ -90,7 +90,7 @@ Because Gemini grades Gemini, I also ran a judge-independent lexical check (`scr
 | Dev (3 models) | 20 | 20 | 100% (84%–100%) |
 | Held-out (5 models) | 15 | 14 | 93% (70%–99%) |
 
-All 20 cases rated `MATCH` or `PARTIAL` by the judge also had column overlap (`20/20`); the 14 disagreements where overlap held (`overlap=True`) but the judge scored `NO_MATCH` reflect cases where the global report named a shared feature without matching the row label's primary driver or direction (plus the 2 strict diabetes interval checks noted above).
+Because both my labels and the report draw on the same short list of top SHAP features, this check sits close to its ceiling and cannot distinguish correct from incorrect reasoning; it shows only that the judge's `NO_MATCH` verdicts are rarely cases where the report named an entirely different set of columns. All 20 cases rated `MATCH` or `PARTIAL` by the judge also had column overlap (`20/20`), leaving 14 cases where overlap held without a judge match; I did not manually audit all 14 disagreements.
 
 ### Speed
 
@@ -161,7 +161,7 @@ I'd rather you hear these from me:
 **Evaluation**
 - **Small and single-labeler.** 35 cases, all labeled by me. Confidence intervals are wide (shown above).
 - **The judge is the same model family as the writer.** Gemini grades Gemini. Manual spot-check (`scripts/spot_check_judge.py`) agreed with the judge's verdict on 7/10 randomly sampled cases (which is a sanity check, not a validation).
-- **Labels are per-row; reports are per-model.** The report describes the model's failures overall, my labels describe individual failures. The score measures whether the report's main driver matches the driver of a specific error — which explains why models whose errors concentrate on a single dominant driver (like `Heart` at 100% or `Loan` at 71%) score much higher than models whose errors spread across distinct features (`Adult` or `Credit Default`).
+- **Labels are per-row; reports are per-model.** The report describes the model's failures overall, while my labels describe individual failures; the score measures whether the report's main driver matches the driver of a specific error. A plausible explanation for the spread (Heart 100%, Loan 71% vs. Adult and Credit Default 0%) is that a model-level report fits models whose errors share one dominant driver better than models whose errors are spread across several; I have not tested this.
 - **Only the first 20 cases informed the prompt.** The remaining 15 are held-out, but the sample is still small.
 
 **Method**
